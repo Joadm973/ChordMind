@@ -1,6 +1,17 @@
 import { ALL_PITCHES, WHITE_PITCHES } from '../../utils/notes.js'
-import { diatonic, pitch, patterns } from './music.js'
+import { diatonic, keys, pitch, patterns } from './music.js'
 import { passedDays, weakTarget } from './history.js'
+
+const tonalities = Object.keys(keys)
+
+// Accords diatoniques d'une tonalité (hors accord diminué) qui contiennent la note.
+function chordsWith(key, note) {
+  return [5, 0, 3, 4, 1, 2, 6]
+    .map((degree) => ({ degree, ...diatonic(key, degree) }))
+    .filter(
+      (c) => !c.name.endsWith('dim') && c.notes.some((n) => pitch(n) === note)
+    )
+}
 
 export function dailyPlan(history, physical) {
   const studied = new Set(
@@ -11,29 +22,27 @@ export function dailyPlan(history, physical) {
   const pool = WHITE_PITCHES.every((n) => studied.has(n))
     ? ALL_PITCHES
     : WHITE_PITCHES
-  const weak = weakTarget(history, 'notes', pool)
-  const focus = history.length ? weak : 'A'
-  const scaleKey = weakTarget(history, 'scales', [
-    'C',
-    'G',
-    'F',
-    'Am',
-    'Em',
-    'Dm'
-  ])
-  const possible = [5, 0, 3, 4, 1, 2, 6].map((d) => ({
-    degree: d,
-    ...diatonic(scaleKey, d)
-  }))
-  const matching = possible.filter(
-    (c) => !c.name.endsWith('dim') && c.notes.some((n) => pitch(n) === focus)
+  // La séance relie la note prioritaire à un accord de la tonalité du jour : seules
+  // les notes présentes dans un accord d'une tonalité proposée peuvent l'être.
+  // C#, D# et G# n'en ont aucun ; ils restent travaillés dans l'exercice de notes.
+  const reviewable = pool.filter((n) =>
+    tonalities.some((k) => chordsWith(k, n).length)
   )
+  const weak = weakTarget(history, 'notes', reviewable)
+  const focus = history.length ? weak : 'A'
+  // La tonalité du jour doit contenir un accord avec cette note.
+  const scaleKey = weakTarget(
+    history,
+    'scales',
+    tonalities.filter((k) => chordsWith(k, focus).length)
+  )
+  const matching = chordsWith(scaleKey, focus)
   const name = weakTarget(
     history,
     'chords',
     matching.map((c) => c.name)
   )
-  const degree = matching.find((c) => c.name === name)?.degree ?? 0
+  const degree = (matching.find((c) => c.name === name) ?? matching[0]).degree
   const chord = diatonic(scaleKey, degree)
   const progression = [
     degree,
