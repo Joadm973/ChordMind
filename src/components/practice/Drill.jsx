@@ -400,7 +400,7 @@ export default function Drill({
           {/* La piste garde sa place après la réponse : le clavier ne doit pas bouger. */}
           {measured && (
             <div
-              className="h-2 overflow-hidden rounded bg-slate-800"
+              className="h-2 overflow-hidden rounded bg-raised"
               aria-hidden="true"
             >
               {!answer && (
@@ -415,7 +415,7 @@ export default function Drill({
               )}
             </div>
           )}
-          <h2>{text}</h2>
+          <h2 className={skill==='notes'?'note-prompt':undefined}>{text}</h2>
           {skill === 'chords' &&
             kind === 'Reconnaître' &&
             (physical ? (
@@ -535,7 +535,7 @@ export default function Drill({
             <div role="status" className="min-h-6" />
           )}
           {answer && (
-            <div role="status" className={skill === 'notes' ? 'min-h-6' : undefined}>
+            <div role="status" data-rating={answer} className={skill === 'notes' ? 'min-h-6' : undefined}>
               <p>
                 {answer}
                 {answer === 'À revoir' && choiceTask

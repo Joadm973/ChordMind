@@ -117,7 +117,7 @@ export default function Notebook({ instrument, inputRef, releaseRef }) {
     )
     const a = document.createElement('a')
     a.href = url
-    a.download = (idea.title || 'ChordMind') + '.mid'
+    a.download = (idea.title || 'Piano Libre') + '.mid'
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 2000)
   }

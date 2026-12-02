@@ -67,7 +67,7 @@ const BLACK_W  = 22
 const BLACK_H  = 74
 
 // Couleurs des retours visuels (mode entraînement)
-const STATE_FILL = { correct: '#22c55e', wrong: '#ef4444' }
+const STATE_FILL = { correct: '#8cd4ae', wrong: '#ffb680' }
 
 /**
  * Clavier 2 octaves (C3–B4).
@@ -137,8 +137,8 @@ export default function PianoKeyboard({
                 width={WHITE_W - 1}
                 height={WHITE_H}
                 rx={3}
-                fill={STATE_FILL[state] ?? (isChanged ? '#f59e0b' : isActive ? '#6366f1' : 'white')}
-                stroke="#94a3b8"
+                fill={STATE_FILL[state] ?? (isChanged ? '#ffb680' : isActive ? '#ff927d' : '#f5f1e9')}
+                stroke="#655f59"
                 strokeWidth={1}
               />
               {showLabel && (
@@ -147,7 +147,7 @@ export default function PianoKeyboard({
                   y={WHITE_H - 8}
                   textAnchor="middle"
                   fontSize={9}
-                  fill={isActive || state ? 'white' : '#94a3b8'}
+                  fill={isActive || state ? '#141516' : '#655f59'}
                   fontFamily="monospace"
                   style={{ pointerEvents: 'none', userSelect: 'none' }}
                 >
@@ -173,8 +173,8 @@ export default function PianoKeyboard({
                 width={BLACK_W}
                 height={BLACK_H}
                 rx={3}
-                fill={STATE_FILL[state] ?? (isChanged ? '#f59e0b' : isActive ? '#6366f1' : '#1e293b')}
-                stroke="#0f172a"
+                fill={STATE_FILL[state] ?? (isChanged ? '#ffb680' : isActive ? '#ff927d' : '#232425')}
+                stroke="#141516"
                 strokeWidth={1}
               />
               {showLabel && (
@@ -183,7 +183,7 @@ export default function PianoKeyboard({
                   y={BLACK_H - 6}
                   textAnchor="middle"
                   fontSize={7}
-                  fill="white"
+                  fill={isActive || state ? "#141516" : "#f5f1e9"}
                   fontFamily="monospace"
                   style={{ pointerEvents: 'none', userSelect: 'none' }}
                 >

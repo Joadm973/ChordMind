@@ -5,14 +5,15 @@ import PianoKeyboard from './components/PianoKeyboard'
 import Quiz from './components/Quiz'
 import Learn from './components/learn/Learn'
 import Practice from './components/practice/Practice'
+import StudioIcon from './components/StudioIcon'
 import Logo from './components/Logo'
 import { useSongAnalysis } from './hooks/useSongAnalysis'
 import { BackContext } from './hooks/useBack'
 
 const TABS = [
-  { id: 'analyze', label: 'Analyser' },
+  { id: 'train', label: 'S’entraîner' },
   { id: 'learn', label: 'Apprendre' },
-  { id: 'train', label: 'S’entraîner' }
+  { id: 'analyze', label: 'Analyser' }
 ]
 
 /**
@@ -42,11 +43,11 @@ function findChordDetail(chordsDetail, chordName) {
 export default function App() {
   const { result, loading, error, search } = useSongAnalysis()
   const [selectedChord, setSelectedChord] = useState(null)
-  const [activeTab, setActiveTab] = useState('analyze')
+  const [activeTab, setActiveTab] = useState('train')
   // Action du bouton « Retour » déclarée par la section affichée (null à la racine)
   const [back, setBack] = useState(null)
-  const registerBack = useCallback((run) => {
-    setBack({ run })
+  const registerBack = useCallback((run, title, focus) => {
+    setBack({ run, title, focus })
     return () => setBack(null)
   }, [])
 
@@ -57,57 +58,16 @@ export default function App() {
   const activeChordDetail = findChordDetail(result?.chords_detail, selectedChord)
 
   return (
-    <div className="min-h-screen bg-slate-950 bg-radial-glow text-white pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-      {/* Header : en web app sur iPhone, la zone de sécurité évite la barre d'état */}
-      <header className="sticky top-0 z-20 border-b border-white/5 bg-slate-950/80 backdrop-blur-md pt-[env(safe-area-inset-top)]">
-        <div className="max-w-3xl mx-auto px-4 py-5 space-y-4">
-          <div className="relative flex items-center justify-center gap-2.5">
-            {back && (
-              <button
-                type="button"
-                aria-label="Retour"
-                onClick={back.run}
-                className="absolute left-0 flex items-center gap-1 rounded-full border border-white/10 bg-slate-900/70 py-1.5 pl-2.5 pr-3.5 text-sm font-semibold text-slate-200 transition-all hover:border-white/20 active:scale-[0.96]"
-              >
-                <span aria-hidden="true" className="text-lg leading-none">‹</span>
-                Retour
-              </button>
-            )}
-            <Logo size={30} />
-            <h1 className="font-display text-xl font-bold tracking-tight text-white">
-              Chord<span className="text-indigo-400">Mind</span>
-            </h1>
-          </div>
-
-          <div className="flex justify-center">
-            <div className="relative grid grid-cols-3 w-full max-w-md bg-slate-900/70 border border-white/5 rounded-full p-1">
-              <span
-                aria-hidden="true"
-                className="absolute inset-y-1 left-1 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 shadow-lg shadow-indigo-950/50 transition-transform duration-300 ease-out"
-                style={{
-                  width: 'calc((100% - 0.5rem) / 3)',
-                  transform: `translateX(${TABS.findIndex((tab) => tab.id === activeTab) * 100}%)`
-                }}
-              />
-              {TABS.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`relative z-10 px-3 py-2 rounded-full text-sm font-semibold transition-colors ${
-                    activeTab === tab.id ? 'text-white' : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {activeTab === 'analyze' && <SearchBar onSearch={search} loading={loading} />}
+    <div className="studio" data-focused={Boolean(back?.focus)}>
+      <header className="studio-header">
+        <div className="studio-header-inner">
+          {back ? <button className="back-button" aria-label="Retour" onClick={back.run}><StudioIcon name="back" size={18}/>Retour</button>
+            : <Logo size={28}/>}
+          <h1>{back?.title || 'Piano Libre'}</h1>
         </div>
       </header>
-
-      <main className="max-w-3xl mx-auto px-4 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))] space-y-8">
+      <main className="studio-main">
+        {activeTab === 'analyze' && <div className="analysis-search"><h2>Analyser un morceau</h2><SearchBar onSearch={search} loading={loading}/></div>}
         <BackContext.Provider value={registerBack}>
           {activeTab === 'learn' && <Learn />}
 
@@ -119,14 +79,14 @@ export default function App() {
             {/* Loading */}
             {loading && (
               <div className="flex flex-col items-center gap-3 py-16">
-                <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-                <p className="text-slate-400 text-sm">Analyse en cours…</p>
+                <div className="w-10 h-10 border-4 border-accent border-t-transparent rounded-full animate-spin" />
+                <p className="text-muted text-sm">Analyse en cours…</p>
               </div>
             )}
 
             {/* Error */}
             {error && !loading && (
-              <div className="bg-red-950/40 border border-red-800/50 rounded-2xl p-4 text-red-300 text-sm shadow-lg shadow-black/20">
+              <div className="bg-difficulty/10 border border-difficulty/50 rounded-2xl p-4 text-difficulty text-sm">
                 {error}
               </div>
             )}
@@ -143,14 +103,14 @@ export default function App() {
 
                 {/* Piano */}
                 <section className="space-y-2">
-                  <h3 className="text-slate-300 font-semibold">
+                  <h3 className="text-muted font-semibold">
                     {selectedChord
                       ? `Accord ${selectedChord} sur le clavier`
                       : 'Clavier — cliquez un accord pour le visualiser'}
                   </h3>
-                  <div className="bg-slate-900/50 border border-white/5 rounded-2xl p-4 shadow-lg shadow-black/10 backdrop-blur-sm">
+                  <div className="bg-surface border border-white/5 rounded-2xl p-4">
                     <PianoKeyboard activeChordDetail={activeChordDetail} />
-                    {selectedChord && /^[A-G][b#]?(maj7|m7|m|sus2|sus4)?$/.test(selectedChord) && <button className="mt-3 text-indigo-300" onClick={()=>setActiveTab('train')}>Travailler cet accord</button>}
+                    {selectedChord && /^[A-G][b#]?(maj7|m7|m|sus2|sus4)?$/.test(selectedChord) && <button className="mt-3 text-accent" onClick={()=>setActiveTab('train')}>Travailler cet accord</button>}
                   </div>
                 </section>
 
@@ -162,14 +122,14 @@ export default function App() {
             {/* Empty state */}
             {!result && !loading && !error && (
               <div className="text-center py-20 space-y-4">
-                <div className="mx-auto w-16 h-16 rounded-2xl bg-slate-900/60 border border-white/5 flex items-center justify-center shadow-lg shadow-black/10">
+                <div className="mx-auto w-16 h-16 rounded-2xl bg-surface border border-white/5 flex items-center justify-center">
                   <Logo size={30} />
                 </div>
                 <div className="space-y-1.5">
-                  <p className="text-lg font-medium text-slate-300 font-display">
+                  <p className="text-lg font-medium text-muted font-display">
                     Entrez un titre de morceau pour analyser ses accords
                   </p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-muted">
                     Ex : Für Elise, Let It Be, Bohemian Rhapsody…
                   </p>
                 </div>
@@ -178,6 +138,9 @@ export default function App() {
           </>
         )}
       </main>
+      {!back?.focus && <nav aria-label="Navigation principale" className="studio-nav"><div>
+        {TABS.map(tab=><button key={tab.id} aria-current={activeTab===tab.id?'page':undefined} onClick={()=>{setActiveTab(tab.id);window.scrollTo(0,0)}}><StudioIcon name={tab.id}/><span>{tab.label}</span></button>)}
+      </div></nav>}
     </div>
   )
 }

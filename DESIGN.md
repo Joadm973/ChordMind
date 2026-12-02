@@ -1,0 +1,36 @@
+# Piano Libre · Studio sombre
+
+## Usage
+
+Piano Libre accompagne le jeu au piano sur iPhone, dans la PWA en portrait et devant un instrument physique. À l’ouverture, présenter la séance du jour, les accords de son accompagnement et les exercices libres. Utiliser le français pour les consignes et les lettres anglaises pour les notes.
+
+## Couleurs et typographie
+
+| Rôle | Valeur |
+| --- | --- |
+| Fond, surface | #141516, #202224 |
+| Texte, texte secondaire | #F5F1E9, #B8B8B2 |
+| Action principale, focus, note active | #FF927D |
+| Réussite, difficulté | #8CD4AE, #FFB680 |
+
+Garder le thème graphite permanent. Employer du texte graphite sur les boutons corail. Accompagner les états de jeu d’un mot ou d’un symbole. Viser un contraste de 4,5:1 pour les textes. Employer la police système de l’appareil, avec titres de page 32/36 px, sections 22/28, texte courant 17/24, légendes 13/18. Réserver les chiffres tabulaires aux temps, mesures et scores. Donner à la note demandée la première place pendant le jeu.
+
+## Composition
+
+Utiliser des espacements de 4, 8, 12, 16, 24 et 32 px et une marge latérale de 16 px sur téléphone. Aligner les listes et leurs titres. Distinguer les lignes par des séparateurs fins. Réserver la surface principale à la séance du jour. Ses quatre diagrammes représentent les accords réels de la boucle, en ordre de lecture. Les commandes ont un rayon de 12 px et une cible courante de 44 px minimum, 48 px pour l’action principale.
+
+## Navigation et jeu
+
+Les trois destinations sont S’entraîner, Apprendre et Analyser. Placer leurs icônes et libellés en bas. Sur une sous-page, le retour appelle le parent enregistré par la vue. Libérer le bas de l’écran dans un exercice. Garder les réglages accessibles sans quitter le jeu. Conserver une octave pour la reconnaissance de notes, deux pour les accords, gammes et renversements. Les touches de piano suivent la géométrie musicale. Sur les petites touches noires, protéger la précision des zones tactiles et le multitouch.
+
+## Animation et iOS
+
+Colorer immédiatement la touche à l’appui sans la déplacer. Réserver l’espace du compteur, de la piste et du commentaire pendant toute la série. Garder les transitions d’interface entre 120 et 180 ms. Respecter la réduction des animations, avec maintien de l’information temporelle. Appliquer les marges de sécurité haute, basse et latérales une fois par bord. Préserver le zoom, le focus visible et la sélection du texte. Champs à 16 px minimum. Limiter le survol aux pointeurs compatibles.
+
+## Recette
+
+Comparer position et largeur de la même touche au premier appui, pendant la correction et à la question suivante. Tester à 402 × 874 px, sur écran court et en paysage, avec textes agrandis. Vérifier tactile, autoévaluation, déconnexion MIDI, export du carnet et données préexistantes. Valider sur iPhone la barre d’état, le premier son, les accords simultanés et les interruptions audio.
+
+## Skills du projet
+
+Les deux agents disposent de distributions locales dans leurs répertoires de skills. Impeccable 4.13.0 provient de pbakaus/impeccable au commit 3add5520cf13306c1a421e95aec7ceeebebf40c4. Les deux distributions incluent le lanceur du moteur 0.1.34 et son manifeste de sommes SHA-256. mobile-native et apple-design proviennent de emilkowalski/skills au commit cdc447ac47ade70daa931b5134a56f9ba0b26e95. Les licences accompagnent les copies.

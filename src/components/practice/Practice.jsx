@@ -5,6 +5,8 @@ import { keys, skills } from './music'
 import { readList, record } from './history'
 import { useInstrument } from './useInstrument'
 import { useBack } from '../../hooks/useBack'
+import StudioIcon from '../StudioIcon'
+import SessionScore from './SessionScore'
 import Drill from './Drill'
 import Loop from './Loop'
 import Course from './Course'
@@ -99,7 +101,7 @@ export default function Practice({ songChord }) {
   function back() {
     home(origin)
   }
-  useBack(activity ? back : null)
+  useBack(activity ? back : null, names[activity], Boolean(activity && !['course', 'notebook'].includes(activity)))
   function advance() {
     if (session.index === blocks.length - 1) {
       home()
@@ -130,8 +132,7 @@ export default function Practice({ songChord }) {
     setKey(plan.key)
     open(blocks[0], { ...plan, index: 0 })
   }
-  return (
-    <div className="practice">
+  const settings = <>
       <div className="practice-toolbar">
         <label>
           Instrument
@@ -183,10 +184,14 @@ export default function Practice({ songChord }) {
               checked={instrument.monitor}
               onChange={(e) => instrument.setMonitor(e.target.checked)}
             />{' '}
-            Son du clavier dans ChordMind
+            Son du clavier dans Piano Libre
           </label>
         </div>
       )}
+  </>
+  return (
+    <div className="practice">
+      {activity ? <details className="instrument-settings"><summary><StudioIcon name="sliders" size={18}/> Réglages · {modeNames[instrument.mode]}</summary><div className="settings-body">{settings}</div></details> : settings}
       {(status || instrument.message || pending) && (
         <p role="status">
           {pending ? 'Préparation du piano…' : status || instrument.message}
@@ -195,18 +200,18 @@ export default function Practice({ songChord }) {
       {!activity ? (
         <>
           <div className="practice-hero">
-            <h2>Ma séance du jour</h2>
+            <div className="session-title"><h2>Ma séance du jour</h2><span><StudioIcon name="clock" size={15}/>30 min</span></div>
             <p>{plan.reason}</p>
-            <p>30 min · Notes, accords, gamme, deux mains et improvisation</p>
+            <SessionScore plan={plan}/>
             <button className="primary" disabled={pending} onClick={day}>
-              Commencer ma séance
+              <StudioIcon name="play" size={16}/> Commencer ma séance
             </button>
           </div>
           <h2>Exercices libres</h2>
           <div className="practice-menu">
             {Object.entries(skills).map(([id, name]) => (
               <button key={id} disabled={pending} onClick={() => open(id)}>
-                {name}
+                <StudioIcon name={id}/><span>{name}</span><StudioIcon name="next" size={16}/>
               </button>
             ))}
           </div>
@@ -256,11 +261,8 @@ export default function Practice({ songChord }) {
         </>
       ) : (
         <>
-          <button onClick={back}>
-            {origin === 'course' ? '← Mon parcours' : '← Entraînement'}
-          </button>
           {session && (
-            <div className="practice-card">
+            <div className="session-progress">
               <b>
                 Ma séance · {session.index + 1}/5 · {names[activity]}
               </b>

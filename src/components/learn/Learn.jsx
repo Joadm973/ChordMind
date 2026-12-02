@@ -25,7 +25,7 @@ export default function Learn() {
       : view.screen === 'level'
         ? { screen: 'home' }
         : null
-  useBack(parent && (() => setView(parent)))
+  useBack(parent && (() => setView(parent)), 'Apprendre')
 
   const getLevelProgress = (levelId) => {
     const level = PYRAMID.find((l) => l.id === levelId)
@@ -43,7 +43,6 @@ export default function Learn() {
       <LessonView
         lesson={lesson}
         alreadyCompleted={isLessonCompleted(lesson.id)}
-        onBack={() => setView({ screen: 'level', levelId: lesson.levelId })}
         onLessonPassed={completeLesson}
         hasNextLesson={Boolean(nextLesson)}
         onNextLesson={() => nextLesson && setView({ screen: 'lesson', lessonId: nextLesson.id })}
@@ -59,7 +58,6 @@ export default function Learn() {
         isLessonUnlocked={isLessonUnlocked}
         isLessonCompleted={isLessonCompleted}
         onSelectLesson={(lessonId) => setView({ screen: 'lesson', lessonId })}
-        onBack={() => setView({ screen: 'home' })}
       />
     )
   }

@@ -26,7 +26,7 @@ const DURATIONS = [5, 3, 2, 1.5]
 function Group({ title, children }) {
   return (
     <div className="space-y-2">
-      <h3 className="text-sm font-semibold text-slate-300">{title}</h3>
+      <h3 className="text-sm font-semibold text-muted">{title}</h3>
       {children}
     </div>
   )
@@ -35,8 +35,8 @@ function Group({ title, children }) {
 function optionClass(selected) {
   return `rounded-xl border px-4 py-3 text-left transition-all active:scale-[0.98] ${
     selected
-      ? 'border-indigo-400/60 bg-gradient-to-br from-indigo-950/70 to-indigo-900/30 shadow-lg shadow-indigo-950/30'
-      : 'border-white/5 bg-slate-900/50 hover:border-white/15'
+      ? 'border-accent/60 bg-surface'
+      : 'border-white/5 bg-surface hover:border-white/15'
   }`
 }
 
@@ -46,10 +46,10 @@ export default function TrainerSetup({ config, onChange, onStart }) {
   return (
     <div className="space-y-7">
       <div>
-        <h2 className="text-2xl font-display font-bold text-white mb-1 tracking-tight">
+        <h2 className="text-2xl font-display font-bold text-ink mb-1 tracking-tight">
           Reconnaître les notes
         </h2>
-        <p className="text-slate-400 text-sm">
+        <p className="text-muted text-sm">
           {QUESTION_COUNT} notes au hasard, chacune avec un temps limité. Ton score s’affiche à la fin.
         </p>
       </div>
@@ -64,10 +64,10 @@ export default function TrainerSetup({ config, onChange, onStart }) {
               onClick={() => set({ mode: mode.id })}
               className={optionClass(config.mode === mode.id)}
             >
-              <span className="font-display font-bold text-white">
+              <span className="font-display font-bold text-ink">
                 {mode.icon} {mode.title}
               </span>
-              <span className="block text-xs text-slate-400 mt-1 leading-relaxed">
+              <span className="block text-xs text-muted mt-1 leading-relaxed">
                 {mode.description}
               </span>
             </button>
@@ -85,14 +85,14 @@ export default function TrainerSetup({ config, onChange, onStart }) {
               onClick={() => set({ keys: set_.id })}
               className={optionClass(config.keys === set_.id)}
             >
-              <span className="font-display font-bold text-white">{set_.label}</span>
-              <span className="block text-xs text-slate-400 mt-0.5">{set_.detail}</span>
+              <span className="font-display font-bold text-ink">{set_.label}</span>
+              <span className="block text-xs text-muted mt-0.5">{set_.detail}</span>
             </button>
           ))}
         </div>
         {config.mode === 'keyboard' && config.keys === 'all' && (
-          <p className="text-xs text-amber-300/90">
-            Pour une note dièse (♯), maintiens <kbd className="px-1.5 py-0.5 rounded bg-slate-800 border border-white/10 font-mono">Maj</kbd> en
+          <p className="text-xs text-difficulty/90">
+            Pour une note dièse (♯), maintiens <kbd className="px-1.5 py-0.5 rounded bg-raised border border-white/10 font-mono">Maj</kbd> en
             appuyant sur la lettre.
           </p>
         )}
@@ -108,19 +108,19 @@ export default function TrainerSetup({ config, onChange, onStart }) {
               onClick={() => set({ seconds })}
               className={`${optionClass(config.seconds === seconds)} text-center`}
             >
-              <span className="font-display font-bold text-white text-lg">{seconds} s</span>
+              <span className="font-display font-bold text-ink text-lg">{seconds} s</span>
             </button>
           ))}
         </div>
       </Group>
 
       {config.mode === 'keyboard' && speechAvailable && (
-        <label className="flex items-center gap-3 text-sm text-slate-300 cursor-pointer">
+        <label className="flex items-center gap-3 text-sm text-muted cursor-pointer">
           <input
             type="checkbox"
             checked={config.voice}
             onChange={(e) => set({ voice: e.target.checked })}
-            className="h-4 w-4 accent-indigo-500"
+            className="h-4 w-4 accent-accent"
           />
           🔊 Énoncer la lettre à voix haute
         </label>
@@ -129,7 +129,7 @@ export default function TrainerSetup({ config, onChange, onStart }) {
       <button
         type="button"
         onClick={onStart}
-        className="w-full py-3.5 bg-gradient-to-br from-indigo-500 to-indigo-700 hover:from-indigo-400 hover:to-indigo-600 text-white rounded-xl font-display font-bold text-lg shadow-lg shadow-indigo-950/50 transition-all active:scale-[0.98]"
+        className="w-full py-3.5 bg-accent text-canvas rounded-xl font-display font-bold text-lg transition-all active:scale-[0.98]"
       >
         Commencer
       </button>

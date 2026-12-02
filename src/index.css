@@ -2,70 +2,499 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  body {
-    @apply bg-slate-950 text-white;
-    font-feature-settings: 'ss01' 1;
-  }
-
-  ::selection {
-    @apply bg-indigo-500/40 text-white;
-  }
-
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    @apply bg-slate-700 rounded-full;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    @apply bg-slate-600;
-  }
+:root {
+  color-scheme: dark;
+  --canvas: #141516;
+  --surface: #202224;
+  --raised: #292b2d;
+  --line: #393b3c;
+  --ink: #f5f1e9;
+  --muted: #b8b8b2;
+  --accent: #ff927d;
+  --success: #8cd4ae;
+  --difficulty: #ffb680;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 100%;
 }
-
-/* Entraînement : la barre de temps se vide, et vire au rouge sur la fin */
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+}
+button,
+summary,
+select {
+  touch-action: manipulation;
+}
+button,
+summary {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+summary:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[role='button']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+::selection {
+  background: var(--accent);
+  color: var(--canvas);
+}
+.studio {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.studio-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--canvas);
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid var(--line);
+}
+.studio-header-inner {
+  max-width: 44rem;
+  margin: auto;
+  padding: 0 16px;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.studio-header h1 {
+  font-size: 1.1875rem;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+.studio-header-inner:has(.back-button) {
+  justify-content: space-between;
+}
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  color: var(--accent);
+}
+.studio-main {
+  max-width: 44rem;
+  margin: auto;
+  padding: 20px 16px calc(88px + env(safe-area-inset-bottom, 0px));
+}
+.studio[data-focused='true'] .studio-main {
+  padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+.studio-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 25;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 4px env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+}
+.studio-nav > div {
+  max-width: 40rem;
+  margin: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.studio-nav button {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 3px;
+  min-height: 54px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 550;
+}
+.studio-nav [aria-current='page'] {
+  color: var(--accent);
+}
+.studio-main button,
+.studio-main select,
+.studio-main input:not([type='checkbox']),
+.studio-main summary {
+  min-height: 44px;
+}
+.studio-main input:not([type='checkbox']),
+.studio-main select {
+  font-size: 1rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.practice {
+  display: grid;
+  gap: 16px;
+}
+.practice h2,
+.analysis-search h2 {
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  line-height: 1.27;
+}
+.practice p,
+.practice small {
+  color: var(--muted);
+}
+.practice small {
+  font-size: 0.8125rem;
+}
+.practice button,
+.practice select,
+.practice input:not([type='checkbox']) {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 8px 13px;
+}
+.practice button {
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+.practice button:active {
+  background: var(--raised);
+}
+.practice button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.practice button:disabled {
+  opacity: 0.5;
+}
+.practice button.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  color: var(--canvas);
+  background: var(--accent);
+  border-color: transparent;
+  font-weight: 650;
+}
+.practice label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  flex-wrap: wrap;
+}
+.practice input[type='number'] {
+  width: 5.5rem;
+}
+.practice input[type='checkbox'] {
+  accent-color: var(--accent);
+}
+.practice-options,
+.practice-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.practice-toolbar label {
+  gap: 12px;
+}
+.practice-toolbar select {
+  color: var(--ink);
+}
+.practice-hero {
+  padding: 20px;
+  background: var(--surface);
+  border-radius: 16px;
+}
+.session-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.session-title h2,
+.analysis-search h2 {
+  font-size: clamp(1.75rem, 7.3vw, 2rem);
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+.session-title > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.practice-hero p {
+  margin-top: 10px;
+  max-width: 48ch;
+}
+.practice-hero .primary {
+  width: 100%;
+}
+.session-score {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.session-score li {
+  min-width: 0;
+}
+.session-score li > span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-weight: 550;
+  font-size: 0.875rem;
+}
+.score-keys {
+  height: 38px;
+  display: flex;
+  gap: 1px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+}
+.score-keys i {
+  flex: 1;
+  background: var(--ink);
+  border-radius: 0 0 2px 2px;
+}
+.score-keys i.black {
+  position: absolute;
+  top: 0;
+  width: 8%;
+  height: 62%;
+  transform: translateX(-50%);
+  background: var(--canvas);
+}
+.score-keys i.marked {
+  background: var(--accent);
+}
+.practice-hero + h2 {
+  margin-top: 12px;
+}
+.practice-menu {
+  border-top: 1px solid var(--line);
+}
+.practice-menu button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 16px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  min-height: 54px;
+  text-align: left;
+  padding: 8px 4px;
+}
+.practice-menu button > svg:first-child {
+  color: var(--accent);
+}
+.practice-menu button > svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.practice-menu button > span {
+  font-size: 1.0625rem;
+}
+.practice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  padding: 8px 0;
+  min-width: 0;
+}
+.practice-card > button {
+  align-self: flex-start;
+}
+.practice-card:has([data-key]) {
+  padding-inline: 8px;
+}
+.practice-card:has([data-key]) .overflow-x-auto {
+  overflow: visible;
+}
+.practice-card h2 {
+  overflow-wrap: anywhere;
+}
+.practice-card small {
+  font-variant-numeric: tabular-nums;
+}
+.practice-card .note-prompt {
+  font-size: clamp(2rem, 8vw, 3rem);
+  line-height: 1.15;
+}
+.practice summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 550;
+}
+.practice details > summary::after {
+  content: '⌄';
+  margin-left: auto;
+  color: var(--muted);
+}
+.practice details[open] > summary::after {
+  transform: rotate(180deg);
+}
+.practice details > summary::-webkit-details-marker {
+  display: none;
+}
+.practice details:not([open]) > :not(summary) {
+  display: none;
+}
+.practice details li {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  font-size: 0.875rem;
+}
+.instrument-settings {
+  position: relative;
+}
+.instrument-settings > summary {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.settings-body {
+  position: absolute;
+  z-index: 5;
+  inset: 100% 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #0005;
+}
+.session-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding-block: 8px;
+  border-block: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+.session-progress span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.session-progress button {
+  margin-left: auto;
+}
+.progression {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+.progression span {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px;
+  font-weight: 650;
+}
+.practice .current {
+  background: var(--accent);
+  color: var(--canvas);
+}
+.rhythm-grid div {
+  display: grid;
+  grid-template-columns: 4rem repeat(8, 1fr);
+  text-align: center;
+}
+.course-step {
+  display: grid;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.practice fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.analysis-search {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.studio-main > section,
+.studio-main .analysis-search ~ section {
+  margin-top: 20px;
+}
 @keyframes trainer-countdown {
   from {
     transform: scaleX(1);
-    background-color: #6366f1;
-  }
-  60% {
-    background-color: #6366f1;
+    background: var(--accent);
   }
   to {
     transform: scaleX(0);
-    background-color: #ef4444;
+    background: var(--difficulty);
   }
 }
-
-.practice { @apply space-y-5; }
-.practice h2 { @apply font-display text-2xl font-bold tracking-tight; }
-.practice button, .practice select, .practice input:not([type=checkbox]) { @apply rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-slate-100; }
-.practice button:hover, .practice button[aria-pressed=true] { @apply border-indigo-400 bg-indigo-950; }
-.practice button:disabled { @apply opacity-50; }
-.practice button.primary { @apply border-indigo-500 bg-indigo-600 px-5 font-semibold text-white; }
-.practice p, .practice small { @apply text-slate-300; }
-.practice label { @apply flex items-center gap-2 text-sm text-slate-300; }
-.practice input[type=number] { width:5rem; }
-.practice input[type=checkbox] { @apply accent-indigo-500; }
-.practice-card, .practice-hero { @apply space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6; }
-.practice-hero { @apply border-indigo-500/30 bg-gradient-to-br from-indigo-950 to-slate-900; }
-.practice-toolbar, .practice-options { @apply flex flex-wrap items-center gap-2; }
-.practice-menu { @apply grid grid-cols-2 gap-3 sm:grid-cols-3; }
-.practice-menu button { @apply min-h-16 text-left font-semibold; }
-.practice summary { @apply cursor-pointer font-semibold; }
-.practice li { @apply border-t border-slate-800 py-2 text-sm; }
-.practice a { @apply text-xs text-slate-400 underline; }
-.progression { @apply grid grid-cols-4 gap-2 text-center; }
-.progression span { @apply rounded-lg bg-slate-800 p-2 font-semibold; }
-.practice .current { @apply bg-indigo-600 text-white; }
-.rhythm-grid div { display:grid; grid-template-columns:4rem repeat(8,1fr); text-align:center; }
-.course-step { @apply space-y-3 border-t border-slate-800 pt-3; }
-.practice fieldset { @apply space-y-3; }
+@media (hover: hover) and (pointer: fine) {
+  .practice button:not(:disabled):hover,
+  .studio-nav button:hover {
+    color: var(--accent);
+    background: var(--raised);
+  }
+  .practice button.primary:hover {
+    color: var(--canvas);
+    background: #ffa48f;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+  }
+  [style*='trainer-countdown'] {
+    animation-timing-function: steps(5, end) !important;
+  }
+  .animate-spin {
+    animation: none;
+  }
+}
+.practice [role='status'][data-rating='Fluide'] p {
+  color: var(--success);
+}
+.practice [role='status'][data-rating='Avec hésitation'] p,
+.practice [role='status'][data-rating='À revoir'] p {
+  color: var(--difficulty);
+}
+.practice [role='status'].min-h-6 {
+  min-height: 1.55em;
+}
+.studio-main button,
+.studio-nav button {
+  transition:
+    background-color 140ms ease-out,
+    color 140ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-main button,
+  .studio-nav button {
+    transition: none;
+  }
+}

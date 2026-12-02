@@ -8,7 +8,7 @@ export const BackContext = createContext(() => () => {})
  * Déclare l'action « Retour » de la page affichée.
  * `handler` vaut null à la racine d'une section : le bouton disparaît alors.
  */
-export function useBack(handler) {
+export function useBack(handler, title, focus = false) {
   const register = useContext(BackContext)
   const latest = useRef(handler)
   latest.current = handler
@@ -16,6 +16,6 @@ export function useBack(handler) {
 
   useEffect(() => {
     if (!active) return
-    return register(() => latest.current?.())
-  }, [active, register])
+    return register(() => latest.current?.(), title, focus)
+  }, [active, register, title, focus])
 }

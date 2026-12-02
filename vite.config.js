@@ -9,11 +9,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['piano/*.mp3', 'piano/CREDITS.txt'],
       manifest: {
-        name: 'ChordMind',
-        short_name: 'ChordMind',
+        name: 'Piano Libre',
+        short_name: 'Piano Libre',
         description: 'Comprendre les accords au piano',
-        theme_color: '#6366f1',
-        background_color: '#0f172a',
+        theme_color: '#141516',
+        background_color: '#141516',
         display: 'standalone',
         icons: [
           {

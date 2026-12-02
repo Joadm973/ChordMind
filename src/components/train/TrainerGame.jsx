@@ -137,19 +137,19 @@ export default function TrainerGame({ config, onFinish, onQuit }) {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between text-sm">
-        <button type="button" onClick={onQuit} className="text-indigo-400 hover:text-indigo-300">
+        <button type="button" onClick={onQuit} className="text-accent hover:text-accent">
           ← Abandonner
         </button>
-        <span className="text-slate-400">
-          Note <b className="text-white">{index + 1}</b> / {QUESTION_COUNT}
+        <span className="text-muted">
+          Note <b className="text-ink">{index + 1}</b> / {QUESTION_COUNT}
         </span>
-        <span className="text-slate-400">
-          Score <b className="text-white">{score}</b>
+        <span className="text-muted">
+          Score <b className="text-ink">{score}</b>
         </span>
       </div>
 
       {/* Chronomètre */}
-      <div className="h-2.5 rounded-full bg-slate-800 overflow-hidden" aria-hidden="true">
+      <div className="h-2.5 rounded-full bg-raised overflow-hidden" aria-hidden="true">
         {status === 'asking' ? (
           <div
             key={index}
@@ -158,31 +158,31 @@ export default function TrainerGame({ config, onFinish, onQuit }) {
           />
         ) : (
           <div
-            className={`h-full w-full rounded-full ${feedback.correct ? 'bg-green-500' : 'bg-red-500'}`}
+            className={`h-full w-full rounded-full ${feedback.correct ? 'bg-success' : 'bg-difficulty'}`}
           />
         )}
       </div>
 
       {/* Question */}
-      <div className="bg-slate-900/50 border border-white/5 rounded-2xl p-6 text-center shadow-lg shadow-black/10 backdrop-blur-sm">
-        <p className="text-xs uppercase tracking-widest text-slate-400">
+      <div className="bg-surface border border-white/5 rounded-2xl p-6 text-center">
+        <p className="text-xs uppercase tracking-widest text-muted">
           {mode === 'screen' ? 'Clique sur la note' : 'Appuie sur la touche'}
         </p>
         <p
           data-testid="target"
-          className="font-display font-extrabold text-7xl text-white mt-2 leading-none"
+          className="font-display font-extrabold text-7xl text-ink mt-2 leading-none"
         >
           {letterLabel(target)}
         </p>
-        <p className="text-slate-400 text-sm mt-2">
+        <p className="text-muted text-sm mt-2">
           {solfegeLabel(target)}
-          {flat && <span className="text-slate-500"> · ou {flat}</span>}
+          {flat && <span className="text-muted"> · ou {flat}</span>}
         </p>
 
         <p
           data-testid="feedback"
           className={`mt-4 min-h-6 text-sm font-semibold ${
-            feedback?.correct ? 'text-green-400' : 'text-red-400'
+            feedback?.correct ? 'text-success' : 'text-difficulty'
           }`}
         >
           {status === 'feedback' &&
@@ -195,12 +195,12 @@ export default function TrainerGame({ config, onFinish, onQuit }) {
       </div>
 
       {mode === 'screen' ? (
-        <div className="bg-slate-900/50 border border-white/5 rounded-2xl p-4 shadow-lg shadow-black/10 backdrop-blur-sm">
+        <div className="bg-surface border border-white/5 rounded-2xl p-4">
           <PianoKeyboard hideLabels maxWidth={720} onKeyPress={handlePianoKey} keyStates={keyStates} />
         </div>
       ) : (
         <div className="flex flex-col items-center gap-2 text-center">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             Appuie sur la lettre de ton clavier
             {keys === 'all' && ' · Maj + lettre pour un dièse'}
           </p>
@@ -208,7 +208,7 @@ export default function TrainerGame({ config, onFinish, onQuit }) {
             <button
               type="button"
               onClick={() => speak(spokenLabel(target))}
-              className="text-xs text-indigo-400 hover:text-indigo-300"
+              className="text-xs text-accent hover:text-accent"
             >
               🔊 Répéter la lettre
             </button>

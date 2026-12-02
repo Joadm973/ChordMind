@@ -11,11 +11,11 @@ function verdict(score, total) {
   return 'Encore un peu d’entraînement et ça viendra.'
 }
 
-function Stat({ label, value, tone = 'text-white' }) {
+function Stat({ label, value, tone = 'text-ink' }) {
   return (
-    <div className="bg-slate-900/50 border border-white/5 rounded-xl p-3 text-center">
+    <div className="bg-surface border border-white/5 rounded-xl p-3 text-center">
       <p className={`font-display font-bold text-xl ${tone}`}>{value}</p>
-      <p className="text-xs text-slate-400 mt-0.5">{label}</p>
+      <p className="text-xs text-muted mt-0.5">{label}</p>
     </div>
   )
 }
@@ -36,36 +36,36 @@ export default function TrainerResult({ results, config, onReplay, onSetup }) {
 
   return (
     <div className="space-y-6">
-      <div className="bg-gradient-to-br from-indigo-950/60 to-indigo-900/20 border border-indigo-500/30 rounded-2xl p-6 text-center shadow-lg shadow-indigo-950/30">
-        <p className="text-xs uppercase tracking-widest text-indigo-300">Ton score</p>
-        <p data-testid="score" className="font-display font-extrabold text-6xl text-white mt-2">
+      <div className="bg-surface border border-accent/30 rounded-2xl p-6 text-center">
+        <p className="text-xs uppercase tracking-widest text-accent">Ton score</p>
+        <p data-testid="score" className="font-display font-extrabold text-6xl text-ink mt-2">
           {correct.length}
-          <span className="text-3xl text-slate-400"> / {total}</span>
+          <span className="text-3xl text-muted"> / {total}</span>
         </p>
-        <p className="text-slate-300 mt-3">{verdict(correct.length, total)}</p>
-        <p className="text-xs text-slate-500 mt-2">
+        <p className="text-muted mt-3">{verdict(correct.length, total)}</p>
+        <p className="text-xs text-muted mt-2">
           {MODE_LABEL[config.mode]} · {KEYS_LABEL[config.keys]} · {config.seconds} s par note
         </p>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Stat label="Bonnes réponses" value={correct.length} tone="text-green-400" />
-        <Stat label="Erreurs" value={wrong} tone="text-red-400" />
-        <Stat label="Temps écoulé" value={timeouts} tone="text-amber-400" />
+        <Stat label="Bonnes réponses" value={correct.length} tone="text-success" />
+        <Stat label="Erreurs" value={wrong} tone="text-difficulty" />
+        <Stat label="Temps écoulé" value={timeouts} tone="text-difficulty" />
         <Stat label="Temps moyen" value={averageSeconds ? `${averageSeconds} s` : '–'} />
       </div>
 
       {missed.length > 0 && (
-        <div className="bg-slate-900/50 border border-white/5 rounded-2xl p-4">
-          <h3 className="text-sm font-semibold text-slate-300 mb-3">Notes à revoir</h3>
+        <div className="bg-surface border border-white/5 rounded-2xl p-4">
+          <h3 className="text-sm font-semibold text-muted mb-3">Notes à revoir</h3>
           <div className="flex flex-wrap gap-2">
             {missed.map((pitch) => (
               <span
                 key={pitch}
-                className="px-3 py-1.5 rounded-lg bg-red-950/30 border border-red-800/40 text-sm text-red-200"
+                className="px-3 py-1.5 rounded-lg bg-difficulty/10 border border-difficulty/40 text-sm text-difficulty"
               >
                 <b className="font-display">{letterLabel(pitch)}</b>
-                <span className="text-red-300/70"> · {solfegeLabel(pitch)}</span>
+                <span className="text-difficulty/70"> · {solfegeLabel(pitch)}</span>
               </span>
             ))}
           </div>
@@ -76,14 +76,14 @@ export default function TrainerResult({ results, config, onReplay, onSetup }) {
         <button
           type="button"
           onClick={onReplay}
-          className="py-3 bg-gradient-to-br from-indigo-500 to-indigo-700 hover:from-indigo-400 hover:to-indigo-600 text-white rounded-xl font-semibold shadow-lg shadow-indigo-950/50 transition-all active:scale-[0.98]"
+          className="py-3 bg-accent text-canvas rounded-xl font-semibold transition-all active:scale-[0.98]"
         >
           Rejouer
         </button>
         <button
           type="button"
           onClick={onSetup}
-          className="py-3 bg-slate-900/60 border border-white/10 hover:border-white/20 text-slate-200 rounded-xl font-semibold transition-all active:scale-[0.98]"
+          className="py-3 bg-surface border border-white/10 hover:border-white/20 text-muted rounded-xl font-semibold transition-all active:scale-[0.98]"
         >
           Changer les réglages
         </button>
