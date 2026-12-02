@@ -29,3 +29,18 @@
     @apply bg-slate-600;
   }
 }
+
+/* Entraînement : la barre de temps se vide, et vire au rouge sur la fin */
+@keyframes trainer-countdown {
+  from {
+    transform: scaleX(1);
+    background-color: #6366f1;
+  }
+  60% {
+    background-color: #6366f1;
+  }
+  to {
+    transform: scaleX(0);
+    background-color: #ef4444;
+  }
+}
