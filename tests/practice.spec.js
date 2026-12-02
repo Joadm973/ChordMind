@@ -166,14 +166,21 @@ test('Retour dans l’en-tête et notes enchaînées sans clic', async ({ page }
   await expect(back).toHaveCount(0)
 
   // Notes : la note suivante arrive sans cliquer sur « Continuer »
+  // Écran assez court pour que la page déborde, comme sur iPhone dans Safari
+  await page.setViewportSize({ width: 390, height: 560 })
   await btn('Notes').click()
   await btn('Démarrer les 20 notes').click()
   await expect(page.getByText('Note 1 / 20')).toBeVisible()
+  const pageHeight = () =>
+    page.evaluate(() => document.documentElement.scrollHeight)
   const prompt = await page.getByRole('heading', { name: /^Retrouve / }).textContent()
   const key = page.locator('[data-key="' + prompt.replace('Retrouve ', '') + '4"]')
   // Une seule octave, donc de grosses touches : plus de 40 px de large sur iPhone
   await expect(page.locator('[data-key$="3"]')).toHaveCount(0)
+  // Page en bas : Playwright ne la fait pas défiler pour atteindre la touche
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   const before = await page.locator('[data-key="C4"]').boundingBox()
+  const heightBefore = await pageHeight()
   expect(before.width).toBeGreaterThan(40)
   await key.tap()
   await expect(
@@ -181,8 +188,11 @@ test('Retour dans l’en-tête et notes enchaînées sans clic', async ({ page }
   ).toBeVisible()
   // Le clavier ne bouge ni pendant le résultat, ni à la note suivante
   const during = await page.locator('[data-key="C4"]').boundingBox()
+  // La hauteur de la page ne change pas non plus quand le commentaire s'affiche
+  expect(await pageHeight()).toBe(heightBefore)
   await expect(page.getByText('Note 2 / 20')).toBeVisible({ timeout: 4000 })
   const after = await page.locator('[data-key="C4"]').boundingBox()
+  expect(await pageHeight()).toBe(heightBefore)
   expect(during.y).toBeCloseTo(before.y, 0)
   expect(after.y).toBeCloseTo(before.y, 0)
   await expect(btn('Continuer')).toHaveCount(0)

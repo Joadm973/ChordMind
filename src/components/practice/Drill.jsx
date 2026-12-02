@@ -529,8 +529,13 @@ export default function Drill({
                     : sequence.map((n) => pitchInKey(n, tonality)).join(' · ')}
             </p>
           )}
+          {/* Notes : la place du commentaire est réservée dès le départ, pour que la
+              hauteur de la page ne change pas quand il s'affiche. */}
+          {skill === 'notes' && !answer && (
+            <div role="status" className="min-h-6" />
+          )}
           {answer && (
-            <div role="status">
+            <div role="status" className={skill === 'notes' ? 'min-h-6' : undefined}>
               <p>
                 {answer}
                 {answer === 'À revoir' && choiceTask
