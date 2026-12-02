@@ -2,7 +2,7 @@
 
 @AGENTS.md
 
-Le code à poursuivre est celui de `main` à partir du commit `d3b0f79` : l’entraînement de Codex (`c691799`) avec la correction de la cohérence note–accord (`46cf9b5`) et la règle qui garde les douze touches éligibles comme note prioritaire. Les commits qui suivent portent sur la documentation. Le projet utilise React, Vite et une fonction Vercel pour l’analyse de morceaux.
+Le code à poursuivre est celui de `main` à partir du commit `11b23ab` : l’entraînement de Codex (`c691799`) avec la correction de la cohérence note–accord (`46cf9b5`), la règle qui garde les douze touches éligibles comme note prioritaire (`d3b0f79`), puis l’en-tête sous la barre d’état de l’iPhone, le bouton Retour et l’enchaînement des notes (`11b23ab`). Les commits qui suivent portent sur la documentation. Le projet utilise React, Vite et une fonction Vercel pour l’analyse de morceaux.
 
 La phase actuelle est la recette : l’élève teste l’application et transmet ses retours progressivement. Corriger les défauts signalés, sans fonctionnalité nouvelle non demandée, et préserver le travail de Codex. L’élève préfère le tutoiement.
 
@@ -10,4 +10,4 @@ La phase actuelle est la recette : l’élève teste l’application et transmet
 
 Pour reprendre le parcours utilisateur, ouvrir **S’entraîner → Commencer ma séance** avec un profil neuf. La première séance relie A, l’accord Am et la progression Am–F–C–G. Les exercices libres partagent l’historique de la séance. Le carnet permet de relire une idée enregistrée et de l’exporter en MIDI. Pour essayer le Casio sans branchement, sélectionner **Piano physique**.
 
-Dans la séance du jour, la note à réviser n’est pas toujours liée à l’accord : pour C#, D# et G#, aucune des six tonalités n’en a, donc le bloc de notes les garde et la tonalité et l’accord sont choisis séparément (règle dans `AGENTS.md`). Les prochaines validations sont la latence et le multitouch sur un véritable iPhone, puis la saisie et la déconnexion du Casio en USB. Les tests navigateur actuels exercent un instrument MIDI simulé. L’assertion du nom de fichier `.mid` échoue dans l’environnement de Claude Code, comme sur la version précédente : le détail est dans `AGENTS.md`.
+Dans la séance du jour, la note à réviser n’est pas toujours liée à l’accord : pour C#, D# et G#, aucune des six tonalités n’en a, donc le bloc de notes les garde et la tonalité et l’accord sont choisis séparément (règle dans `AGENTS.md`). Le bouton Retour de l’en-tête passe par `useBack` ; chaque nouvelle sous-page doit le déclarer (détail dans `AGENTS.md`). Les prochaines validations sont, sur un véritable iPhone en web app, l’en-tête sous l’horloge, le bouton Retour, la latence et le multitouch, puis la saisie et la déconnexion du Casio en USB. Les tests navigateur actuels exercent un instrument MIDI simulé. L’assertion du nom de fichier `.mid` échoue dans l’environnement de Claude Code, comme sur la version précédente : le détail est dans `AGENTS.md`.
