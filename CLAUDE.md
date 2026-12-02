@@ -2,7 +2,7 @@
 
 @AGENTS.md
 
-Le code à poursuivre est celui de `main` à partir du commit `f30d551` : l’entraînement de Codex (`c691799`) avec la correction de la cohérence note–accord (`46cf9b5`), la règle qui garde les douze touches éligibles comme note prioritaire (`d3b0f79`), puis l’en-tête sous la barre d’état de l’iPhone, le bouton Retour et l’enchaînement des notes (`11b23ab`), puis le clavier immobile et agrandi de l’exercice de notes (`503c3a1`, `f30d551`). Les commits qui suivent portent sur la documentation. Le projet utilise React, Vite et une fonction Vercel pour l’analyse de morceaux.
+Le code à poursuivre est celui de `main` à partir du commit `c3fe365` : l’entraînement de Codex (`c691799`) avec la correction de la cohérence note–accord (`46cf9b5`), la règle qui garde les douze touches éligibles comme note prioritaire (`d3b0f79`), puis l’en-tête sous la barre d’état de l’iPhone, le bouton Retour et l’enchaînement des notes (`11b23ab`), puis le clavier immobile et agrandi de l’exercice de notes (`503c3a1`, `f30d551`), puis le retrait du lien de crédit du piano (`c3fe365`). Le clavier de notes est validé par l’élève. Les commits qui suivent portent sur la documentation. Le projet utilise React, Vite et une fonction Vercel pour l’analyse de morceaux.
 
 La phase actuelle est la recette : l’élève teste l’application et transmet ses retours progressivement. Corriger les défauts signalés, sans fonctionnalité nouvelle non demandée, et préserver le travail de Codex. L’élève préfère le tutoiement.
 
