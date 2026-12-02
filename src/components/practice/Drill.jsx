@@ -16,11 +16,18 @@ import {
 } from './music'
 import { weakTarget } from './history'
 
-export function Keyboard({ instrument, highlights = [], hideLabels = false }) {
+export function Keyboard({
+  instrument,
+  highlights = [],
+  hideLabels = false,
+  octave,
+  maxWidth = 700
+}) {
   return (
     <PianoKeyboard
       hideLabels={hideLabels}
-      maxWidth={700}
+      octave={octave}
+      maxWidth={maxWidth}
       activeChordDetail={{
         notes: [...highlights, ...instrument.pressed].map(keyName)
       }}
@@ -390,18 +397,22 @@ export default function Drill({
               Note {series.length + (answer ? 0 : 1)} / 20 · {limit} s
             </small>
           )}
-          {measured && !answer && (
+          {/* La piste garde sa place après la réponse : le clavier ne doit pas bouger. */}
+          {measured && (
             <div
               className="h-2 overflow-hidden rounded bg-slate-800"
               aria-hidden="true"
             >
-              <div
-                key={round}
-                className="h-full origin-left"
-                style={{
-                  animation: 'trainer-countdown ' + limit + 's linear forwards'
-                }}
-              />
+              {!answer && (
+                <div
+                  key={round}
+                  className="h-full origin-left"
+                  style={{
+                    animation:
+                      'trainer-countdown ' + limit + 's linear forwards'
+                  }}
+                />
+              )}
             </div>
           )}
           <h2>{text}</h2>
@@ -447,6 +458,10 @@ export default function Drill({
               instrument={instrument}
               highlights={skill === 'chords' ? selected : []}
               hideLabels={skill === 'notes'}
+              // La note est reconnue dans n'importe quelle octave : une seule,
+              // plus grande, suffit. Gammes et accords gardent les deux octaves.
+              octave={skill === 'notes' ? 4 : undefined}
+              maxWidth={skill === 'notes' ? 480 : 700}
             />
           )}
           {!physical && skill === 'chords' && !choiceTask && (

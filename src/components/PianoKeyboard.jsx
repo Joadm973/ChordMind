@@ -65,7 +65,6 @@ const WHITE_W  = 36
 const WHITE_H  = 120
 const BLACK_W  = 22
 const BLACK_H  = 74
-const TOTAL_W  = WHITE_KEYS.length * WHITE_W
 
 // Couleurs des retours visuels (mode entraînement)
 const STATE_FILL = { correct: '#22c55e', wrong: '#ef4444' }
@@ -78,6 +77,7 @@ const STATE_FILL = { correct: '#22c55e', wrong: '#ef4444' }
  *  - `onKeyPress(note)` rend les touches cliquables (ex. "C#3")
  *  - `keyStates` colore des touches : { "C3": "correct" | "wrong" }
  *  - `hideLabels` masque les noms de notes (sauf sur les touches ayant un état)
+ *  - `octave` (3 ou 4) n'affiche qu'une octave, donc des touches deux fois plus grandes
  *  - `maxWidth` largeur maximale en px
  */
 export default function PianoKeyboard({
@@ -87,8 +87,13 @@ export default function PianoKeyboard({
   onKeyRelease,
   keyStates = {},
   hideLabels = false,
-  maxWidth = TOTAL_W
+  octave,
+  maxWidth
 }) {
+  const whites = octave ? WHITE_KEYS.filter((k) => k.endsWith(String(octave))) : WHITE_KEYS
+  const blacks = octave ? BLACK_KEYS.filter((k) => k.note.endsWith(String(octave))) : BLACK_KEYS
+  const firstWhite = WHITE_KEYS.indexOf(whites[0])
+  const totalWidth = whites.length * WHITE_W
   const active = buildActiveSet(activeChordDetail)
   const changed = changedNote ? buildActiveSet({ notes: [changedNote] }) : new Set()
   const interactive = typeof onKeyPress === 'function'
@@ -112,12 +117,12 @@ export default function PianoKeyboard({
   return (
     <div className="overflow-x-auto">
       <svg
-        viewBox={`0 0 ${TOTAL_W} ${WHITE_H}`}
+        viewBox={`0 0 ${totalWidth} ${WHITE_H}`}
         className="mx-auto block w-full h-auto select-none"
-        style={{ maxWidth }}
+        style={{ maxWidth: maxWidth ?? totalWidth }}
       >
         {/* White keys */}
-        {WHITE_KEYS.map((note, i) => {
+        {whites.map((note, i) => {
           const state = keyStates[note]
           const isChanged = changed.has(note)
           const isActive = active.has(note) || isChanged
@@ -154,11 +159,11 @@ export default function PianoKeyboard({
         })}
 
         {/* Black keys (rendered on top) */}
-        {BLACK_KEYS.map(({ leftWhite, note }) => {
+        {blacks.map(({ leftWhite, note }) => {
           const state = keyStates[note]
           const isChanged = changed.has(note)
           const isActive = active.has(note) || isChanged
-          const x = leftWhite * WHITE_W + WHITE_W - BLACK_W / 2
+          const x = (leftWhite - firstWhite) * WHITE_W + WHITE_W - BLACK_W / 2
           const showLabel = hideLabels ? Boolean(state) : isActive || Boolean(state)
           return (
             <g key={note} {...keyProps(note)}>

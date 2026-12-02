@@ -8,7 +8,7 @@ test('Séance tactile, piano physique et composition', async ({ page }) => {
   await btn('S’entraîner').click()
   await btn('Commencer ma séance').click()
   await btn('Démarrer les 20 notes').click()
-  await page.locator('[data-key=A3]').tap()
+  await page.locator('[data-key=A4]').tap()
   await expect(page.getByRole('status')).toContainText('Fluide')
   await btn('Bloc suivant').click()
   await expect(
@@ -170,11 +170,21 @@ test('Retour dans l’en-tête et notes enchaînées sans clic', async ({ page }
   await btn('Démarrer les 20 notes').click()
   await expect(page.getByText('Note 1 / 20')).toBeVisible()
   const prompt = await page.getByRole('heading', { name: /^Retrouve / }).textContent()
-  await page.locator('[data-key="' + prompt.replace('Retrouve ', '') + '3"]').tap()
+  const key = page.locator('[data-key="' + prompt.replace('Retrouve ', '') + '4"]')
+  // Une seule octave, donc de grosses touches : plus de 40 px de large sur iPhone
+  await expect(page.locator('[data-key$="3"]')).toHaveCount(0)
+  const before = await page.locator('[data-key="C4"]').boundingBox()
+  expect(before.width).toBeGreaterThan(40)
+  await key.tap()
   await expect(
     page.getByRole('status').filter({ hasText: /Fluide|hésitation|À revoir/ })
   ).toBeVisible()
+  // Le clavier ne bouge ni pendant le résultat, ni à la note suivante
+  const during = await page.locator('[data-key="C4"]').boundingBox()
   await expect(page.getByText('Note 2 / 20')).toBeVisible({ timeout: 4000 })
+  const after = await page.locator('[data-key="C4"]').boundingBox()
+  expect(during.y).toBeCloseTo(before.y, 0)
+  expect(after.y).toBeCloseTo(before.y, 0)
   await expect(btn('Continuer')).toHaveCount(0)
   if (failures.length) throw Error(failures.join(','))
 })
