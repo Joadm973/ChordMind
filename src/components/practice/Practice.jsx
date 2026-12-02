@@ -4,6 +4,7 @@ import { dailyPlan } from './session'
 import { keys, skills } from './music'
 import { readList, record } from './history'
 import { useInstrument } from './useInstrument'
+import { useBack } from '../../hooks/useBack'
 import Drill from './Drill'
 import Loop from './Loop'
 import Course from './Course'
@@ -32,6 +33,8 @@ export default function Practice({ songChord }) {
   const [status, setStatus] = useState('')
   const [pending, setPending] = useState(false)
   const [fromSong, setFromSong] = useState(false)
+  // Page d'où l'exercice a été ouvert (« course » = Mon parcours), pour y revenir
+  const [origin, setOrigin] = useState(null)
   const inputRef = useRef(() => {})
   const opening = useRef(0)
   const releaseRef = useRef(null)
@@ -77,18 +80,26 @@ export default function Practice({ songChord }) {
     releaseRef.current = null
     setPending(false)
     setFromSong(song)
+    setOrigin(activity === 'course' ? 'course' : null)
     setActivity(id)
     setSession(day ? { ...day, end: Date.now() + 300000 } : null)
   }
-  function home() {
+  function home(to = null) {
     opening.current++
     instrument.stop()
     setPending(false)
     inputRef.current = () => {}
     releaseRef.current = null
-    setActivity(null)
+    setActivity(to)
     setSession(null)
+    setOrigin(null)
   }
+  // Retour à la page précédente : Mon parcours pour un exercice qui en vient,
+  // sinon l'accueil de l'entraînement.
+  function back() {
+    home(origin)
+  }
+  useBack(activity ? back : null)
   function advance() {
     if (session.index === blocks.length - 1) {
       home()
@@ -246,7 +257,9 @@ export default function Practice({ songChord }) {
         </>
       ) : (
         <>
-          <button onClick={home}>← Entraînement</button>
+          <button onClick={back}>
+            {origin === 'course' ? '← Mon parcours' : '← Entraînement'}
+          </button>
           {session && (
             <div className="practice-card">
               <b>

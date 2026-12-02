@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { PYRAMID } from '../../data/pyramid'
 import { useLearningProgress } from '../../hooks/useLearningProgress'
+import { useBack } from '../../hooks/useBack'
 import LearnHome from './LearnHome'
 import LevelView from './LevelView'
 import LessonView from './LessonView'
@@ -13,6 +14,18 @@ export default function Learn() {
   const { isLessonCompleted, isLessonUnlocked, isLevelUnlocked, completeLesson } =
     useLearningProgress()
   const [view, setView] = useState({ screen: 'home' })
+
+  // Bouton « Retour » de l'en-tête : leçon → niveau → accueil
+  const parent =
+    view.screen === 'lesson'
+      ? {
+          screen: 'level',
+          levelId: ALL_LESSONS.find((l) => l.id === view.lessonId)?.levelId
+        }
+      : view.screen === 'level'
+        ? { screen: 'home' }
+        : null
+  useBack(parent && (() => setView(parent)))
 
   const getLevelProgress = (levelId) => {
     const level = PYRAMID.find((l) => l.id === levelId)

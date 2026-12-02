@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import SearchBar from './components/SearchBar'
 import SongStructure from './components/SongStructure'
 import PianoKeyboard from './components/PianoKeyboard'
@@ -7,6 +7,7 @@ import Learn from './components/learn/Learn'
 import Practice from './components/practice/Practice'
 import Logo from './components/Logo'
 import { useSongAnalysis } from './hooks/useSongAnalysis'
+import { BackContext } from './hooks/useBack'
 
 const TABS = [
   { id: 'analyze', label: 'Analyser' },
@@ -42,6 +43,12 @@ export default function App() {
   const { result, loading, error, search } = useSongAnalysis()
   const [selectedChord, setSelectedChord] = useState(null)
   const [activeTab, setActiveTab] = useState('analyze')
+  // Action du bouton « Retour » déclarée par la section affichée (null à la racine)
+  const [back, setBack] = useState(null)
+  const registerBack = useCallback((run) => {
+    setBack({ run })
+    return () => setBack(null)
+  }, [])
 
   const handleSelectChord = (chord) => {
     setSelectedChord((prev) => (prev === chord ? null : chord))
@@ -50,11 +57,22 @@ export default function App() {
   const activeChordDetail = findChordDetail(result?.chords_detail, selectedChord)
 
   return (
-    <div className="min-h-screen bg-slate-950 bg-radial-glow text-white">
-      {/* Header */}
-      <header className="sticky top-0 z-20 border-b border-white/5 bg-slate-950/80 backdrop-blur-md">
+    <div className="min-h-screen bg-slate-950 bg-radial-glow text-white pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+      {/* Header : en web app sur iPhone, la zone de sécurité évite la barre d'état */}
+      <header className="sticky top-0 z-20 border-b border-white/5 bg-slate-950/80 backdrop-blur-md pt-[env(safe-area-inset-top)]">
         <div className="max-w-3xl mx-auto px-4 py-5 space-y-4">
-          <div className="flex items-center justify-center gap-2.5">
+          <div className="relative flex items-center justify-center gap-2.5">
+            {back && (
+              <button
+                type="button"
+                aria-label="Retour"
+                onClick={back.run}
+                className="absolute left-0 flex items-center gap-1 rounded-full border border-white/10 bg-slate-900/70 py-1.5 pl-2.5 pr-3.5 text-sm font-semibold text-slate-200 transition-all hover:border-white/20 active:scale-[0.96]"
+              >
+                <span aria-hidden="true" className="text-lg leading-none">‹</span>
+                Retour
+              </button>
+            )}
             <Logo size={30} />
             <h1 className="font-display text-xl font-bold tracking-tight text-white">
               Chord<span className="text-indigo-400">Mind</span>
@@ -89,10 +107,12 @@ export default function App() {
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 py-8 space-y-8">
-        {activeTab === 'learn' && <Learn />}
+      <main className="max-w-3xl mx-auto px-4 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom))] space-y-8">
+        <BackContext.Provider value={registerBack}>
+          {activeTab === 'learn' && <Learn />}
 
-        {activeTab === 'train' && <Practice songChord={selectedChord} />}
+          {activeTab === 'train' && <Practice songChord={selectedChord} />}
+        </BackContext.Provider>
 
         {activeTab === 'analyze' && (
           <>

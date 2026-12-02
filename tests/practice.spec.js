@@ -131,3 +131,50 @@ test('Connexion et déconnexion MIDI', async ({ page }) => {
   ).toHaveAttribute('disabled', '')
   if (errs.length) throw Error(errs.join(','))
 })
+
+test('Retour dans l’en-tête et notes enchaînées sans clic', async ({ page }) => {
+  const failures = []
+  page.on('pageerror', (e) => failures.push(e.message))
+  const btn = (name) => page.getByRole('button', { name, exact: true })
+  const back = btn('Retour')
+  await page.goto('/')
+  await expect(back).toHaveCount(0)
+
+  // Apprendre : accueil → niveau → retour à l'accueil
+  await btn('Apprendre').click()
+  await expect(back).toHaveCount(0)
+  await page.getByRole('button', { name: /^Les notes/ }).click()
+  await expect(page.getByRole('heading', { name: 'Les notes' })).toBeVisible()
+  await back.click()
+  await expect(page.getByText('Apprendre la théorie des accords')).toBeVisible()
+  await expect(back).toHaveCount(0)
+
+  // S'entraîner : un exercice ouvert depuis Mon parcours ramène à Mon parcours
+  await btn('S’entraîner').click()
+  await expect(back).toHaveCount(0)
+  await btn('Mon parcours · 12 semaines').click()
+  await expect(back).toBeVisible()
+  await page.getByRole('button', { name: /Semaines 1 à 3/ }).click()
+  await btn('Notes').click()
+  await expect(btn('← Mon parcours')).toBeVisible()
+  await back.click()
+  await expect(page.getByRole('heading', { name: 'Mon parcours' })).toBeVisible()
+  await back.click()
+  await expect(
+    page.getByRole('heading', { name: 'Ma séance du jour' })
+  ).toBeVisible()
+  await expect(back).toHaveCount(0)
+
+  // Notes : la note suivante arrive sans cliquer sur « Continuer »
+  await btn('Notes').click()
+  await btn('Démarrer les 20 notes').click()
+  await expect(page.getByText('Note 1 / 20')).toBeVisible()
+  const prompt = await page.getByRole('heading', { name: /^Retrouve / }).textContent()
+  await page.locator('[data-key="' + prompt.replace('Retrouve ', '') + '3"]').tap()
+  await expect(
+    page.getByRole('status').filter({ hasText: /Fluide|hésitation|À revoir/ })
+  ).toBeVisible()
+  await expect(page.getByText('Note 2 / 20')).toBeVisible({ timeout: 4000 })
+  await expect(btn('Continuer')).toHaveCount(0)
+  if (failures.length) throw Error(failures.join(','))
+})

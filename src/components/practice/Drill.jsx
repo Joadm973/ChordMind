@@ -171,6 +171,14 @@ export default function Drill({
     },
     []
   )
+  // Notes : la note suivante arrive toute seule, le temps de lire le résultat.
+  // La 20e note ouvre le récapitulatif de la série.
+  const autoNext = skill === 'notes' && !!answer && series.length < 20
+  useEffect(() => {
+    if (!autoNext) return
+    const timer = setTimeout(next, answer === 'Fluide' ? 600 : 1200)
+    return () => clearTimeout(timer)
+  }, [autoNext, round])
   inputRef.current = (n) => {
     if (locked.current) return
     if (skill === 'notes') {
@@ -521,9 +529,11 @@ export default function Drill({
                       : chordName)
                   : ''}
               </p>
-              <button className="primary" onClick={next}>
-                Continuer
-              </button>
+              {!autoNext && (
+                <button className="primary" onClick={next}>
+                  Continuer
+                </button>
+              )}
             </div>
           )}
         </>
