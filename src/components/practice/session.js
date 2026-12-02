@@ -4,12 +4,15 @@ import { passedDays, weakTarget } from './history.js'
 
 const tonalities = Object.keys(keys)
 
-// Accords diatoniques d'une tonalité (hors accord diminué) qui contiennent la note.
+// Accords diatoniques d'une tonalité, hors accord diminué. Avec une note, seuls
+// ceux qui la contiennent sont gardés.
 function chordsWith(key, note) {
   return [5, 0, 3, 4, 1, 2, 6]
     .map((degree) => ({ degree, ...diatonic(key, degree) }))
     .filter(
-      (c) => !c.name.endsWith('dim') && c.notes.some((n) => pitch(n) === note)
+      (c) =>
+        !c.name.endsWith('dim') &&
+        (note === undefined || c.notes.some((n) => pitch(n) === note))
     )
 }
 
@@ -22,21 +25,21 @@ export function dailyPlan(history, physical) {
   const pool = WHITE_PITCHES.every((n) => studied.has(n))
     ? ALL_PITCHES
     : WHITE_PITCHES
-  // La séance relie la note prioritaire à un accord de la tonalité du jour : seules
-  // les notes présentes dans un accord d'une tonalité proposée peuvent l'être.
-  // C#, D# et G# n'en ont aucun ; ils restent travaillés dans l'exercice de notes.
-  const reviewable = pool.filter((n) =>
-    tonalities.some((k) => chordsWith(k, n).length)
-  )
-  const weak = weakTarget(history, 'notes', reviewable)
+  // La note prioritaire peut être n'importe quelle touche du clavier.
+  const weak = weakTarget(history, 'notes', pool)
   const focus = history.length ? weak : 'A'
-  // La tonalité du jour doit contenir un accord avec cette note.
+  // Quand une tonalité contient la note (ce que ne font ni C#, ni D#, ni G# avec
+  // les six tonalités proposées), la séance les relie : tonalité et accord en
+  // contiennent la note. Sinon la note reste dans le bloc de notes, et la tonalité
+  // et l'accord de l'improvisation sont choisis séparément, par leurs révisions.
+  const homeKeys = tonalities.filter((k) => chordsWith(k, focus).length)
+  const linked = homeKeys.length > 0
   const scaleKey = weakTarget(
     history,
     'scales',
-    tonalities.filter((k) => chordsWith(k, focus).length)
+    linked ? homeKeys : tonalities
   )
-  const matching = chordsWith(scaleKey, focus)
+  const matching = chordsWith(scaleKey, linked ? focus : undefined)
   const name = weakTarget(
     history,
     'chords',
@@ -95,12 +98,20 @@ export function dailyPlan(history, physical) {
     coordination,
     reason: misses
       ? focus + ' a demandé un nouvel essai ou davantage de temps.'
-      : 'Retrouve ' +
-        focus +
-        ', construis ' +
-        chord.name +
-        ', puis improvise en ' +
-        scaleKey +
-        '.'
+      : linked
+        ? 'Retrouve ' +
+          focus +
+          ', construis ' +
+          chord.name +
+          ', puis improvise en ' +
+          scaleKey +
+          '.'
+        : 'Retrouve ' +
+          focus +
+          ', puis construis ' +
+          chord.name +
+          ' et improvise en ' +
+          scaleKey +
+          '.'
   }
 }

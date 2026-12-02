@@ -63,20 +63,24 @@ test('Composition retains bass choices and places section B and its melody after
   assert.deepEqual([...file.subarray(-4)], [0, 255, 47, 0])
 })
 
-// --- Cohérence entre la note prioritaire et l'accord proposé par dailyPlan ---
+// --- Note prioritaire, tonalité et accord de dailyPlan ---
 const DAY = 86400000
 const homeless = ['C#', 'D#', 'G#'] // dans aucun accord des six tonalités proposées
+const rated = (skill, target, rating, ago) => ({
+  skill,
+  target,
+  rating,
+  at: Date.now() - ago * DAY
+})
 
-function assertCoherent(plan, label) {
+// Invariants de tout plan, quel que soit l'historique.
+function assertPlan(plan, label) {
   const chord = diatonic(plan.key, plan.degree)
   const tones = chord.notes.map(pitch)
+  assert.ok(Object.keys(keys).includes(plan.key), label)
   assert.ok(
     !chord.name.endsWith('dim'),
     `${label} : accord diminué ${chord.name} en ${plan.key}`
-  )
-  assert.ok(
-    tones.includes(plan.focus),
-    `${label} : ${plan.focus} est étranger à ${chord.name} (${plan.key} : ${tones.join(', ')})`
   )
   assert.equal(plan.chordTones[0], plan.focus, label)
   assert.deepEqual(
@@ -86,34 +90,46 @@ function assertCoherent(plan, label) {
   )
   assert.equal(plan.progression[0], plan.degree, label)
   assert.ok(plan.reason.includes(plan.focus), label)
+  // Quand une tonalité contient la note, l'accord proposé la contient aussi.
+  if (!homeless.includes(plan.focus))
+    assert.ok(
+      tones.includes(plan.focus),
+      `${label} : ${plan.focus} est étranger à ${chord.name} (${plan.key} : ${tones.join(', ')})`
+    )
 }
 
-test('Documented case: a C# to review is never paired with a C major chord', () => {
-  const now = Date.now()
-  const fluent = WHITE_PITCHES.map((target, i) => ({
-    skill: 'notes',
-    target,
-    rating: 'Fluide',
-    at: now - (3 + i) * DAY
-  }))
-  const history = [
-    ...fluent,
-    { skill: 'notes', target: 'C#', rating: 'À revoir', at: now - 1000 }
-  ]
-  const plan = dailyPlan(history, false)
+test('Documented case: C# stays the priority note, with its own chord and tonality', () => {
+  const fluent = WHITE_PITCHES.map((target, i) =>
+    rated('notes', target, 'Fluide', 3 + i)
+  )
+  const plan = dailyPlan([...fluent, rated('notes', 'C#', 'À revoir', 0)], false)
   assert.equal(plan.allKeys, true)
-  assert.notEqual(plan.focus, 'C#') // aucun accord des six tonalités ne le contient
-  assertCoherent(plan, 'cas documenté')
+  assert.equal(plan.focus, 'C#')
+  assertPlan(plan, 'cas documenté')
 })
 
-test('Every weak note, whichever scale is due, gets a chord that contains it', () => {
-  const now = Date.now()
-  const rated = (skill, target, rating, ago) => ({
-    skill,
-    target,
-    rating,
-    at: now - ago * DAY
-  })
+test('Without a home tonality, the tonality and chord follow their own reviews', () => {
+  const history = [
+    ...ALL_PITCHES.map((n) => rated('notes', n, n === 'C#' ? 'À revoir' : 'Fluide', n === 'C#' ? 0 : 3)),
+    ...Object.keys(keys).map((k) => rated('scales', k, k === 'Em' ? 'À revoir' : 'Fluide', k === 'Em' ? 0 : 2)),
+    rated('chords', 'D', 'À revoir', 0)
+  ]
+  const plan = dailyPlan(history, false)
+  assert.equal(plan.focus, 'C#')
+  assert.equal(plan.key, 'Em')
+  assert.equal(diatonic('Em', plan.degree).name, 'D')
+  assertPlan(plan, 'tonalité et accord indépendants')
+})
+
+test('The reason does not claim that a homeless note is part of the chord', () => {
+  const fluent = WHITE_PITCHES.map((target) => rated('notes', target, 'Fluide', 0))
+  const plan = dailyPlan(fluent, false)
+  assert.equal(plan.focus, 'C#')
+  assert.match(plan.reason, /^Retrouve C#, puis construis .+ et improvise en C\.$/)
+  assertPlan(plan, 'texte de la séance')
+})
+
+test('Every weak note is kept, and gets a chord that contains it whenever one exists', () => {
   for (const weak of ALL_PITCHES) {
     for (const dueKey of Object.keys(keys)) {
       const history = [
@@ -127,14 +143,13 @@ test('Every weak note, whichever scale is due, gets a chord that contains it', (
       ]
       const plan = dailyPlan(history, false)
       const label = `${weak} à revoir, tonalité ${dueKey} en retard`
-      assertCoherent(plan, label)
-      if (homeless.includes(weak)) assert.notEqual(plan.focus, weak, label)
-      else assert.equal(plan.focus, weak, label)
+      assert.equal(plan.focus, weak, label)
+      assertPlan(plan, label)
     }
   }
 })
 
-test('Any history yields a plan whose focus note belongs to its chord', () => {
+test('Any history yields a coherent plan', () => {
   let seed = 20240607
   const random = () => {
     seed = (seed + 0x6d2b79f5) | 0
@@ -162,6 +177,6 @@ test('Any history yields a plan whose focus note belongs to its chord', () => {
         ...(skill === 'notes' && { ms: 400 + random() * 4000, limit: pick([5, 3, 2, 1.5]) })
       }
     })
-    assertCoherent(dailyPlan(history, random() < 0.5), `historique aléatoire n°${run}`)
+    assertPlan(dailyPlan(history, random() < 0.5), `historique aléatoire n°${run}`)
   }
 })
