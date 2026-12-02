@@ -253,7 +253,6 @@ export default function Practice({ songChord }) {
               </ol>
             )}
           </details>
-          <a href="/piano/CREDITS.txt">Piano Salamander · Alexander Holm</a>
         </>
       ) : (
         <>
