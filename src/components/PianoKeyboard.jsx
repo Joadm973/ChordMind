@@ -119,7 +119,8 @@ export default function PianoKeyboard({
       <svg
         viewBox={`0 0 ${totalWidth} ${WHITE_H}`}
         className="mx-auto block w-full h-auto select-none"
-        style={{ maxWidth: maxWidth ?? totalWidth }}
+        // Hauteur limitée à la moitié de l'écran : en paysage, le clavier reste entier
+        style={{ maxWidth: maxWidth ?? totalWidth * 2, maxHeight: '52vh' }}
       >
         {/* White keys */}
         {whites.map((note, i) => {

@@ -9,7 +9,7 @@ export default function SearchBar({ onSearch, loading }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex gap-2 w-full max-w-xl mx-auto">
+    <form onSubmit={handleSubmit} className="flex gap-2 w-full max-w-3xl">
       <input
         type="text"
         aria-label="Titre du morceau"

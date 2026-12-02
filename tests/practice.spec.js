@@ -251,3 +251,48 @@ test('Construire F : corriger les touches puis réessayer le même accord', asyn
   await button('Continuer').click()
   await expect(page.getByRole('heading', {name:'Construis Dm'})).toBeVisible()
 })
+
+test('Tablette : la page occupe toute la largeur, le téléphone ne change pas', async ({
+  page
+}) => {
+  const failures = []
+  page.on('pageerror', (e) => failures.push(e.message))
+  const btn = (name) => page.getByRole('button', { name, exact: true })
+  const noOverflow = () =>
+    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+
+  // Tablette en paysage : colonne pleine largeur, séance à gauche et exercices à droite
+  await page.setViewportSize({ width: 1340, height: 838 })
+  await page.goto('/')
+  const main = await page.locator('.studio-main').boundingBox()
+  expect(main.width).toBeGreaterThan(1340 - 2 * 60)
+  const primary = await page.locator('.practice-primary').boundingBox()
+  const secondary = await page.locator('.practice-secondary').boundingBox()
+  expect(secondary.x).toBeGreaterThan(primary.x + primary.width)
+  expect(secondary.y).toBeCloseTo(primary.y, 0)
+  expect(await noOverflow()).toBe(true)
+
+  // Le clavier de notes grandit avec l'écran, sans dépasser la moitié de la hauteur
+  await btn('Notes').click()
+  await btn('Démarrer les 20 notes').click()
+  const keyboard = await page
+    .locator('svg')
+    .filter({ has: page.locator('[data-key="C4"]') })
+    .boundingBox()
+  expect((await page.locator('[data-key="C4"]').boundingBox()).width).toBeGreaterThan(100)
+  expect(keyboard.height).toBeLessThanOrEqual(838 * 0.52 + 1)
+  expect(await noOverflow()).toBe(true)
+
+  // Téléphone : une seule colonne, la séance au-dessus des exercices, sans débordement
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const phonePrimary = await page.locator('.practice-primary').boundingBox()
+  const phoneSecondary = await page.locator('.practice-secondary').boundingBox()
+  expect(phoneSecondary.y).toBeGreaterThanOrEqual(phonePrimary.y + phonePrimary.height)
+  expect(phonePrimary.width).toBeCloseTo(358, 0)
+  expect(await noOverflow()).toBe(true)
+  await btn('Analyser').click()
+  await expect(page.getByRole('heading', { name: 'Analyser un morceau' })).toBeVisible()
+  expect(await noOverflow()).toBe(true)
+  if (failures.length) throw Error(failures.join(','))
+})

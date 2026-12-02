@@ -22,7 +22,7 @@ export function Keyboard({
   keyStates,
   hideLabels = false,
   octave,
-  maxWidth = 700
+  maxWidth = 1400
 }) {
   return (
     <PianoKeyboard
@@ -488,7 +488,7 @@ export default function Drill({
               // La note est reconnue dans n'importe quelle octave : une seule,
               // plus grande, suffit. Gammes et accords gardent les deux octaves.
               octave={skill === 'notes' ? 4 : undefined}
-              maxWidth={skill === 'notes' ? 480 : 700}
+              maxWidth={skill === 'notes' ? 1000 : 1400}
             />
           )}
           {!physical && skill === 'chords' && !choiceTask && !showCorrection && (

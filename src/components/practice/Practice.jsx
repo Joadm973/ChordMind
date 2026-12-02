@@ -198,7 +198,8 @@ export default function Practice({ songChord }) {
         </p>
       )}
       {!activity ? (
-        <>
+        <div className="practice-home">
+          <div className="practice-primary">
           <div className="practice-hero">
             <div className="session-title"><h2>Ma séance du jour</h2><span><StudioIcon name="clock" size={15}/>30 min</span></div>
             <p>{plan.reason}</p>
@@ -207,6 +208,8 @@ export default function Practice({ songChord }) {
               <StudioIcon name="play" size={16}/> Commencer ma séance
             </button>
           </div>
+          </div>
+          <div className="practice-secondary">
           <h2>Exercices libres</h2>
           <div className="practice-menu">
             {Object.entries(skills).map(([id, name]) => (
@@ -258,7 +261,8 @@ export default function Practice({ songChord }) {
               </ol>
             )}
           </details>
-        </>
+          </div>
+        </div>
       ) : (
         <>
           {session && (

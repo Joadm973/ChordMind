@@ -196,7 +196,7 @@ export default function TrainerGame({ config, onFinish, onQuit }) {
 
       {mode === 'screen' ? (
         <div className="bg-surface border border-white/5 rounded-2xl p-4">
-          <PianoKeyboard hideLabels maxWidth={720} onKeyPress={handlePianoKey} keyStates={keyStates} />
+          <PianoKeyboard hideLabels maxWidth={1100} onKeyPress={handlePianoKey} keyStates={keyStates} />
         </div>
       ) : (
         <div className="flex flex-col items-center gap-2 text-center">
