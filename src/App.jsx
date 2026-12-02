@@ -4,8 +4,15 @@ import SongStructure from './components/SongStructure'
 import PianoKeyboard from './components/PianoKeyboard'
 import Quiz from './components/Quiz'
 import Learn from './components/learn/Learn'
+import NoteTrainer from './components/train/NoteTrainer'
 import Logo from './components/Logo'
 import { useSongAnalysis } from './hooks/useSongAnalysis'
+
+const TABS = [
+  { id: 'analyze', label: 'Analyser' },
+  { id: 'learn', label: 'Apprendre' },
+  { id: 'train', label: 'S’entraîner' }
+]
 
 /**
  * Find chord detail with graceful fallback:
@@ -55,29 +62,26 @@ export default function App() {
           </div>
 
           <div className="flex justify-center">
-            <div className="relative flex bg-slate-900/70 border border-white/5 rounded-full p-1">
+            <div className="relative grid grid-cols-3 w-full max-w-md bg-slate-900/70 border border-white/5 rounded-full p-1">
               <span
                 aria-hidden="true"
-                className={`absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 shadow-lg shadow-indigo-950/50 transition-transform duration-300 ease-out ${
-                  activeTab === 'learn' ? 'translate-x-[calc(100%+4px)]' : 'translate-x-0'
-                }`}
+                className="absolute inset-y-1 left-1 rounded-full bg-gradient-to-br from-indigo-500 to-indigo-700 shadow-lg shadow-indigo-950/50 transition-transform duration-300 ease-out"
+                style={{
+                  width: 'calc((100% - 0.5rem) / 3)',
+                  transform: `translateX(${TABS.findIndex((tab) => tab.id === activeTab) * 100}%)`
+                }}
               />
-              <button
-                onClick={() => setActiveTab('analyze')}
-                className={`relative z-10 px-5 py-2 rounded-full text-sm font-semibold transition-colors ${
-                  activeTab === 'analyze' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Analyser
-              </button>
-              <button
-                onClick={() => setActiveTab('learn')}
-                className={`relative z-10 px-5 py-2 rounded-full text-sm font-semibold transition-colors ${
-                  activeTab === 'learn' ? 'text-white' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Apprendre
-              </button>
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative z-10 px-3 py-2 rounded-full text-sm font-semibold transition-colors ${
+                    activeTab === tab.id ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -87,6 +91,8 @@ export default function App() {
 
       <main className="max-w-3xl mx-auto px-4 py-8 space-y-8">
         {activeTab === 'learn' && <Learn />}
+
+        {activeTab === 'train' && <NoteTrainer />}
 
         {activeTab === 'analyze' && (
           <>

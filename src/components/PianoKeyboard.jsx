@@ -1,22 +1,4 @@
-// Two-octave keyboard C3–B4
-const WHITE_KEYS = [
-  'C3','D3','E3','F3','G3','A3','B3',
-  'C4','D4','E4','F4','G4','A4','B4'
-]
-
-// black key positions: index of the white key to the LEFT, plus note name
-const BLACK_KEYS = [
-  { leftWhite: 0,  note: 'C#3' },
-  { leftWhite: 1,  note: 'D#3' },
-  { leftWhite: 3,  note: 'F#3' },
-  { leftWhite: 4,  note: 'G#3' },
-  { leftWhite: 5,  note: 'A#3' },
-  { leftWhite: 7,  note: 'C#4' },
-  { leftWhite: 8,  note: 'D#4' },
-  { leftWhite: 10, note: 'F#4' },
-  { leftWhite: 11, note: 'G#4' },
-  { leftWhite: 12, note: 'A#4' }
-]
+import { WHITE_KEYS, BLACK_KEYS, pitchOf } from '../utils/notes'
 
 // Enharmonic equivalents → canonical sharp form
 const ENHARMONIC = {
@@ -54,9 +36,6 @@ function normalizeNote(raw) {
   return octave ? `${canonical}${octave}` : canonical
 }
 
-/** Strip octave digit from a key name ("C#3" → "C#", "A4" → "A") */
-const stripOctave = (key) => key.replace(/\d+$/, '')
-
 /** Build the set of keyboard key names that belong to the active chord */
 function buildActiveSet(chordDetail) {
   if (!chordDetail) return new Set()
@@ -74,8 +53,8 @@ function buildActiveSet(chordDetail) {
       }
     } else {
       // No octave: match all keys whose letter part equals norm exactly
-      WHITE_KEYS.forEach(k => { if (stripOctave(k) === norm) result.add(k) })
-      BLACK_KEYS.forEach(k => { if (stripOctave(k.note) === norm) result.add(k.note) })
+      WHITE_KEYS.forEach(k => { if (pitchOf(k) === norm) result.add(k) })
+      BLACK_KEYS.forEach(k => { if (pitchOf(k.note) === norm) result.add(k.note) })
     }
   })
 
@@ -88,43 +67,76 @@ const BLACK_W  = 22
 const BLACK_H  = 74
 const TOTAL_W  = WHITE_KEYS.length * WHITE_W
 
-export default function PianoKeyboard({ activeChordDetail, changedNote }) {
+// Couleurs des retours visuels (mode entraînement)
+const STATE_FILL = { correct: '#22c55e', wrong: '#ef4444' }
+
+/**
+ * Clavier 2 octaves (C3–B4).
+ *
+ * Affichage : `activeChordDetail` / `changedNote` colorent les touches d'un accord.
+ * Interaction (optionnelle) :
+ *  - `onKeyPress(note)` rend les touches cliquables (ex. "C#3")
+ *  - `keyStates` colore des touches : { "C3": "correct" | "wrong" }
+ *  - `hideLabels` masque les noms de notes (sauf sur les touches ayant un état)
+ *  - `maxWidth` largeur maximale en px
+ */
+export default function PianoKeyboard({
+  activeChordDetail,
+  changedNote,
+  onKeyPress,
+  keyStates = {},
+  hideLabels = false,
+  maxWidth = TOTAL_W
+}) {
   const active = buildActiveSet(activeChordDetail)
   const changed = changedNote ? buildActiveSet({ notes: [changedNote] }) : new Set()
+  const interactive = typeof onKeyPress === 'function'
+
+  const keyProps = (note) => ({
+    'data-key': note,
+    ...(interactive && {
+      onPointerDown: (e) => {
+        e.preventDefault()
+        onKeyPress(note)
+      },
+      style: { cursor: 'pointer', touchAction: 'manipulation' }
+    })
+  })
 
   return (
     <div className="overflow-x-auto">
       <svg
         viewBox={`0 0 ${TOTAL_W} ${WHITE_H}`}
-        width={TOTAL_W}
-        height={WHITE_H}
-        className="mx-auto block"
-        style={{ maxWidth: '100%' }}
+        className="mx-auto block w-full h-auto select-none"
+        style={{ maxWidth }}
       >
         {/* White keys */}
         {WHITE_KEYS.map((note, i) => {
+          const state = keyStates[note]
           const isChanged = changed.has(note)
           const isActive = active.has(note) || isChanged
+          const showLabel = hideLabels
+            ? Boolean(state)
+            : pitchOf(note) === 'C' || isActive || Boolean(state)
           return (
-            <g key={note}>
+            <g key={note} {...keyProps(note)}>
               <rect
                 x={i * WHITE_W}
                 y={0}
                 width={WHITE_W - 1}
                 height={WHITE_H}
                 rx={3}
-                fill={isChanged ? '#f59e0b' : isActive ? '#6366f1' : 'white'}
+                fill={STATE_FILL[state] ?? (isChanged ? '#f59e0b' : isActive ? '#6366f1' : 'white')}
                 stroke="#94a3b8"
                 strokeWidth={1}
               />
-              {/* Label: always show C notes, always show active notes */}
-              {(stripOctave(note) === 'C' || isActive) && (
+              {showLabel && (
                 <text
                   x={i * WHITE_W + WHITE_W / 2}
                   y={WHITE_H - 8}
                   textAnchor="middle"
                   fontSize={9}
-                  fill={isActive ? 'white' : '#94a3b8'}
+                  fill={isActive || state ? 'white' : '#94a3b8'}
                   fontFamily="monospace"
                   style={{ pointerEvents: 'none', userSelect: 'none' }}
                 >
@@ -137,22 +149,24 @@ export default function PianoKeyboard({ activeChordDetail, changedNote }) {
 
         {/* Black keys (rendered on top) */}
         {BLACK_KEYS.map(({ leftWhite, note }) => {
+          const state = keyStates[note]
           const isChanged = changed.has(note)
           const isActive = active.has(note) || isChanged
           const x = leftWhite * WHITE_W + WHITE_W - BLACK_W / 2
+          const showLabel = hideLabels ? Boolean(state) : isActive || Boolean(state)
           return (
-            <g key={note}>
+            <g key={note} {...keyProps(note)}>
               <rect
                 x={x}
                 y={0}
                 width={BLACK_W}
                 height={BLACK_H}
                 rx={3}
-                fill={isChanged ? '#f59e0b' : isActive ? '#6366f1' : '#1e293b'}
+                fill={STATE_FILL[state] ?? (isChanged ? '#f59e0b' : isActive ? '#6366f1' : '#1e293b')}
                 stroke="#0f172a"
                 strokeWidth={1}
               />
-              {isActive && (
+              {showLabel && (
                 <text
                   x={x + BLACK_W / 2}
                   y={BLACK_H - 6}
