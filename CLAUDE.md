@@ -2,10 +2,12 @@
 
 @AGENTS.md
 
-Le code à poursuivre est celui de `main` à partir du commit `46cf9b5` : l’entraînement de Codex (`c691799`) avec la correction de la cohérence note–accord. Les commits qui suivent portent sur la documentation. Le projet utilise React, Vite et une fonction Vercel pour l’analyse de morceaux.
+Le code à poursuivre est celui de `main` à partir du commit `d3b0f79` : l’entraînement de Codex (`c691799`) avec la correction de la cohérence note–accord (`46cf9b5`) et la règle qui garde les douze touches éligibles comme note prioritaire. Les commits qui suivent portent sur la documentation. Le projet utilise React, Vite et une fonction Vercel pour l’analyse de morceaux.
 
-La phase actuelle est la recette : l’élève teste l’application et transmet ses retours progressivement. Corriger les défauts signalés, sans fonctionnalité nouvelle non demandée, et préserver le travail de Codex. Avant de publier, suivre la vérification d’`AGENTS.md`, puis mettre à jour ce fichier et `AGENTS.md`.
+La phase actuelle est la recette : l’élève teste l’application et transmet ses retours progressivement. Corriger les défauts signalés, sans fonctionnalité nouvelle non demandée, et préserver le travail de Codex. L’élève préfère le tutoiement.
+
+**Publication.** L’élève a donné une autorisation permanente de publier directement sur `main` après validation des tests de logique et du build, sans la redemander à chaque correction. Suivre la vérification d’`AGENTS.md`, publier, puis contrôler le statut Vercel du commit avec `gh api repos/Joadm973/ChordMind/commits/<sha>/status`. Mettre à jour ce fichier et `AGENTS.md` à chaque intervention.
 
 Pour reprendre le parcours utilisateur, ouvrir **S’entraîner → Commencer ma séance** avec un profil neuf. La première séance relie A, l’accord Am et la progression Am–F–C–G. Les exercices libres partagent l’historique de la séance. Le carnet permet de relire une idée enregistrée et de l’exporter en MIDI. Pour essayer le Casio sans branchement, sélectionner **Piano physique**.
 
-Le problème de C# proposé avec un accompagnement en C majeur est corrigé, et la règle de choix figure dans `AGENTS.md`. Les prochaines validations sont la latence et le multitouch sur un véritable iPhone, puis la saisie et la déconnexion du Casio en USB. Les tests navigateur actuels exercent un instrument MIDI simulé. L’assertion du nom de fichier `.mid` échoue dans l’environnement de Claude Code, comme sur la version précédente : le détail est dans `AGENTS.md`.
+Dans la séance du jour, la note à réviser n’est pas toujours liée à l’accord : pour C#, D# et G#, aucune des six tonalités n’en a, donc le bloc de notes les garde et la tonalité et l’accord sont choisis séparément (règle dans `AGENTS.md`). Les prochaines validations sont la latence et le multitouch sur un véritable iPhone, puis la saisie et la déconnexion du Casio en USB. Les tests navigateur actuels exercent un instrument MIDI simulé. L’assertion du nom de fichier `.mid` échoue dans l’environnement de Claude Code, comme sur la version précédente : le détail est dans `AGENTS.md`.
