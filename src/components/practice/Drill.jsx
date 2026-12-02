@@ -19,6 +19,7 @@ import { weakTarget } from './history'
 export function Keyboard({
   instrument,
   highlights = [],
+  keyStates,
   hideLabels = false,
   octave,
   maxWidth = 700
@@ -26,6 +27,7 @@ export function Keyboard({
   return (
     <PianoKeyboard
       hideLabels={hideLabels}
+      keyStates={keyStates}
       octave={octave}
       maxWidth={maxWidth}
       activeChordDetail={{
@@ -35,6 +37,22 @@ export function Keyboard({
       onKeyRelease={(key) => instrument.release(midi(key))}
     />
   )
+}
+// Keep any matching notes in the octave the learner actually chose.
+function chordCorrection(chord, selected) {
+  const states = {}
+  const expected = new Set(chord.map(pitch))
+  const visible = selected.filter(n => n >= 48 && n < 72)
+  for (const n of visible) {
+    states[keyName(n)] = expected.has(pitch(n)) ? 'correct' : 'wrong'
+  }
+  for (const n of chord) {
+    if (!visible.some(played => pitch(played) === pitch(n))) {
+      const shown = n >= 48 && n < 72 ? n : 60 + n % 12
+      states[keyName(shown)] = 'correct'
+    }
+  }
+  return states
 }
 const intervals = ['Tierce mineure', 'Tierce majeure', 'Quinte']
 const earTypes = ['Qualité', 'Intervalle', 'Mélodie', 'Progression']
@@ -150,6 +168,14 @@ export default function Drill({
       ...(skill === 'notes' ? { limit } : {})
     })
     if (skill === 'notes') setSeries((list) => [...list, rating])
+  }
+  const showCorrection = skill === 'chords' && kind === 'Construire' && answer === 'À revoir'
+  function retryChord() {
+    setSelected([])
+    setAnswer(null)
+    setHelp(false)
+    usedHint.current = true
+    locked.current = false
   }
   function next() {
     timers.current.forEach(clearTimeout)
@@ -457,6 +483,7 @@ export default function Drill({
             <Keyboard
               instrument={instrument}
               highlights={skill === 'chords' ? selected : []}
+              keyStates={showCorrection ? chordCorrection(chord, selected) : undefined}
               hideLabels={skill === 'notes'}
               // La note est reconnue dans n'importe quelle octave : une seule,
               // plus grande, suffit. Gammes et accords gardent les deux octaves.
@@ -464,7 +491,7 @@ export default function Drill({
               maxWidth={skill === 'notes' ? 480 : 700}
             />
           )}
-          {!physical && skill === 'chords' && !choiceTask && (
+          {!physical && skill === 'chords' && !choiceTask && !showCorrection && (
             <button
               disabled={!!answer || !selected.length}
               onClick={() =>
@@ -480,12 +507,12 @@ export default function Drill({
               Valider les notes
             </button>
           )}
-          {!physical && skill === 'chords' && !choiceTask && (
+          {!physical && skill === 'chords' && !choiceTask && !showCorrection && (
             <button disabled={!!answer} onClick={() => setSelected([])}>
               Effacer la sélection
             </button>
           )}
-          {skill === 'chords' && !choiceTask && !physical && (
+          {skill === 'chords' && !choiceTask && !physical && !showCorrection && (
             <small>
               Touche les notes ensemble ou successivement, puis valide.
             </small>
@@ -499,7 +526,7 @@ export default function Drill({
               ))}
             </div>
           )}
-          {(skill !== 'ear' || answer) && (
+          {!showCorrection && (skill !== 'ear' || answer) && (
             <button
               onClick={() => {
                 usedHint.current = true
@@ -518,7 +545,7 @@ export default function Drill({
               demi-tons. Deux touches voisines sont séparées d’un demi-ton.
             </p>
           )}
-          {help && (
+          {help && !showCorrection && (
             <p>
               {skill === 'notes'
                 ? solfegeLabel(note)
@@ -534,7 +561,19 @@ export default function Drill({
           {skill === 'notes' && !answer && (
             <div role="status" className="min-h-6" />
           )}
-          {answer && (
+          {showCorrection && (
+            <>
+              <div role="status" className="chord-correction">
+                <p>{chordName} = {chord.map(n => pitchInKey(n, tonality)).join(' · ')}</p>
+                {!physical && <small>En vert, les notes de l’accord. En orange, les notes en trop.</small>}
+              </div>
+              <div className="practice-options">
+                <button className="primary" onClick={retryChord}>Réessayer</button>
+                <button onClick={next}>Continuer</button>
+              </div>
+            </>
+          )}
+          {answer && !showCorrection && (
             <div role="status" data-rating={answer} className={skill === 'notes' ? 'min-h-6' : undefined}>
               <p>
                 {answer}
