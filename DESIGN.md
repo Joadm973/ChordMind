@@ -19,6 +19,8 @@ Garder le thème graphite permanent. Employer du texte graphite sur les boutons 
 
 Utiliser des espacements de 4, 8, 12, 16, 24 et 32 px et une marge latérale de 16 px sur téléphone. Aligner les listes et leurs titres. Distinguer les lignes par des séparateurs fins. Réserver la surface principale à la séance du jour. Ses quatre diagrammes représentent les accords réels de la boucle, en ordre de lecture. Les commandes ont un rayon de 12 px et une cible courante de 44 px minimum, 48 px pour l’action principale.
 
+Sur tablette (768 px et plus), la page occupe toute la largeur, jusqu’à 96 rem, avec une marge latérale de 24 à 56 px (variable `--gutter`). À partir de 900 px, l’accueil passe en deux colonnes : la séance du jour à gauche, les exercices libres à droite. Les diagrammes d’accords gardent leurs proportions. Les claviers grandissent avec l’écran sans dépasser 52 % de la hauteur de la fenêtre, pour rester entiers en paysage. Les paragraphes gardent une longueur de ligne lisible (75 caractères). Le téléphone ne change pas.
+
 ## Navigation et jeu
 
 Les trois destinations sont S’entraîner, Apprendre et Analyser. Placer leurs icônes et libellés en bas. Sur une sous-page, le retour appelle le parent enregistré par la vue. Libérer le bas de l’écran dans un exercice. Garder les réglages accessibles sans quitter le jeu. Conserver une octave pour la reconnaissance de notes, deux pour les accords, gammes et renversements. Les touches de piano suivent la géométrie musicale. Sur les petites touches noires, protéger la précision des zones tactiles et le multitouch.
