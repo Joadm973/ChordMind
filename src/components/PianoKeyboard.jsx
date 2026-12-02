@@ -84,6 +84,7 @@ export default function PianoKeyboard({
   activeChordDetail,
   changedNote,
   onKeyPress,
+  onKeyRelease,
   keyStates = {},
   hideLabels = false,
   maxWidth = TOTAL_W
@@ -97,9 +98,14 @@ export default function PianoKeyboard({
     ...(interactive && {
       onPointerDown: (e) => {
         e.preventDefault()
+        e.currentTarget.setPointerCapture(e.pointerId)
         onKeyPress(note)
       },
-      style: { cursor: 'pointer', touchAction: 'manipulation' }
+      onLostPointerCapture: () => onKeyRelease?.(note),
+      role: 'button', tabIndex: 0, 'aria-label': note,
+      onKeyDown: e => { if (['Enter', ' '].includes(e.key)) { e.preventDefault(); if (!e.repeat) onKeyPress(note) } },
+      onKeyUp: e => { if (['Enter', ' '].includes(e.key)) onKeyRelease?.(note) },
+      style: { cursor: 'pointer', touchAction: 'none' }
     })
   })
 

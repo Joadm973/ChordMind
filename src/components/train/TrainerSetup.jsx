@@ -21,7 +21,7 @@ const KEY_SETS = [
   { id: 'all', label: 'Toutes les touches', detail: '12 notes' }
 ]
 
-const DURATIONS = [5, 3, 2]
+const DURATIONS = [5, 3, 2, 1.5]
 
 function Group({ title, children }) {
   return (

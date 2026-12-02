@@ -1,0 +1,133 @@
+import { test, expect } from '@playwright/test'
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+test('Séance tactile, piano physique et composition', async ({ page }) => {
+  const failures = []
+  page.on('pageerror', (e) => failures.push(e.message))
+  const btn = (name) => page.getByRole('button', { name, exact: true })
+  await page.goto('/')
+  await btn('S’entraîner').click()
+  await btn('Commencer ma séance').click()
+  await btn('Démarrer les 20 notes').click()
+  await page.locator('[data-key=A3]').tap()
+  await expect(page.getByRole('status')).toContainText('Fluide')
+  await btn('Bloc suivant').click()
+  await expect(
+    page.getByRole('heading', { name: 'Construis Am' })
+  ).toBeVisible()
+  for (const n of ['A3', 'C4', 'E4'])
+    await page.locator('[data-key="' + n + '"]').tap()
+  await btn('Valider les notes').click()
+  await expect(page.getByRole('status')).toContainText('Fluide')
+  await btn('Bloc suivant').click()
+  for (const n of ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4'])
+    await page.locator('[data-key="' + n + '"]').tap()
+  await expect(page.getByRole('status')).toContainText('Fluide')
+  await btn('Bloc suivant').click()
+  await btn('Lancer la boucle').click()
+  await expect(page.getByText('Départ dans 4')).toBeVisible()
+  await btn('Terminer le passage').click()
+  await btn('Avec hésitation').click()
+  await btn('Bloc suivant').click()
+  await btn('Terminer la séance').click()
+  await page.getByLabel('Instrument').selectOption('physical')
+  await btn('Notes').click()
+  await btn('Défilement chronométré').click()
+  await btn('Démarrer le défilement').click()
+  await expect(page.getByText('1 / 20', { exact: true })).toBeVisible()
+  await btn('Revenir à l’exercice').click()
+  await btn('Avec hésitation').click()
+  await btn('← Entraînement').click()
+  await btn('Mon parcours · 12 semaines').click()
+  await page.getByRole('button', { name: /Semaines 1 à 3/ }).click()
+  for (const cb of await page.getByRole('checkbox').all()) await cb.check()
+  await btn('Valider mon passage').click()
+  await expect(
+    page.getByRole('button', { name: /Semaines 1 à 3/ })
+  ).toContainText('1/2')
+  await btn('← Entraînement').click()
+  await page.getByLabel('Instrument').selectOption('screen')
+  await btn('Carnet de composition').click()
+  await btn('Enregistrer un motif').click()
+  await page.locator('[data-key=G4]').tap()
+  await btn('Arrêter').click()
+  await btn('Créer une variation B').click()
+  await btn('Enregistrer l’idée').click()
+  const download = page.waitForEvent('download')
+  await btn('Exporter en MIDI').click()
+  expect((await download).suggestedFilename()).toMatch(/\.mid$/)
+  await page.reload()
+  await btn('S’entraîner').click()
+  await btn('Carnet de composition').click()
+  const picker = page.getByLabel('Idée enregistrée')
+  await picker.selectOption({ label: 'Ma première idée' })
+  await expect(btn('Section B')).toBeVisible()
+  if (
+    await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+  )
+    throw Error('Horizontal overflow')
+  if (failures.length) throw Error(failures.join(','))
+})
+
+test('Connexion et déconnexion MIDI', async ({ page }) => {
+  const errs = []
+  page.on('pageerror', (e) => errs.push(e.message))
+  await page.addInitScript(() => {
+    const device = new EventTarget(),
+      port = Object.assign(new EventTarget(), {
+        id: 'piano',
+        state: 'connected',
+        name: 'Piano test'
+      })
+    device.inputs = new Map([['piano', port]])
+    navigator.requestMIDIAccess = async () => device
+    window.sendNotes = (ns) =>
+      ns.forEach((n) => {
+        port.dispatchEvent(
+          Object.assign(new Event('midimessage'), { data: [144, n, 96] })
+        )
+        port.dispatchEvent(
+          Object.assign(new Event('midimessage'), { data: [128, n, 0] })
+        )
+      })
+    window.disconnect = () => {
+      port.state = 'disconnected'
+      device.dispatchEvent(new Event('statechange'))
+    }
+  })
+  const btn = (name) => page.getByRole('button', { name, exact: true })
+  await page.goto('/')
+  await btn('S’entraîner').click()
+  await page.getByLabel('Instrument').selectOption('midi')
+  await expect(page.getByRole('combobox', { name: /Entrée/ })).toBeVisible()
+  await btn('Accords').click()
+  await expect(page.getByRole('heading', { name: 'Construis C' })).toBeVisible()
+  await page.evaluate(() => window.sendNotes([60, 64, 67]))
+  await btn('Valider les notes').click()
+  await expect(page.getByRole('status')).toContainText('Fluide')
+  await page.evaluate(() => window.disconnect())
+  await expect(page.getByLabel('Instrument')).toHaveValue('physical')
+  await btn('Continuer').click()
+  await btn('Avec hésitation').click()
+  const history = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('chordmind.practice.v1'))
+  )
+  if (
+    history[0].mode !== 'midi' ||
+    history[1].mode !== 'physical' ||
+    history[1].ms != null
+  )
+    throw Error('Incorrect measurement')
+  await btn('← Entraînement').click()
+  await page.getByLabel('Instrument').selectOption('midi')
+  await expect(
+    page.getByText('Entrée MIDI indisponible.', { exact: false })
+  ).toBeVisible()
+  await page.evaluate(() =>
+    Object.defineProperty(navigator, 'requestMIDIAccess', { value: undefined })
+  )
+  await btn('Notes').click()
+  await expect(
+    page.getByRole('option', { name: /MIDI · indisponible/ })
+  ).toHaveAttribute('disabled', '')
+  if (errs.length) throw Error(errs.join(','))
+})

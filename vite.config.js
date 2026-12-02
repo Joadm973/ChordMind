@@ -7,6 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      includeAssets: ['piano/*.mp3', 'piano/CREDITS.txt'],
       manifest: {
         name: 'ChordMind',
         short_name: 'ChordMind',

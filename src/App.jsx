@@ -4,7 +4,7 @@ import SongStructure from './components/SongStructure'
 import PianoKeyboard from './components/PianoKeyboard'
 import Quiz from './components/Quiz'
 import Learn from './components/learn/Learn'
-import NoteTrainer from './components/train/NoteTrainer'
+import Practice from './components/practice/Practice'
 import Logo from './components/Logo'
 import { useSongAnalysis } from './hooks/useSongAnalysis'
 
@@ -92,7 +92,7 @@ export default function App() {
       <main className="max-w-3xl mx-auto px-4 py-8 space-y-8">
         {activeTab === 'learn' && <Learn />}
 
-        {activeTab === 'train' && <NoteTrainer />}
+        {activeTab === 'train' && <Practice songChord={selectedChord} />}
 
         {activeTab === 'analyze' && (
           <>
@@ -130,6 +130,7 @@ export default function App() {
                   </h3>
                   <div className="bg-slate-900/50 border border-white/5 rounded-2xl p-4 shadow-lg shadow-black/10 backdrop-blur-sm">
                     <PianoKeyboard activeChordDetail={activeChordDetail} />
+                    {selectedChord && /^[A-G][b#]?(maj7|m7|m|sus2|sus4)?$/.test(selectedChord) && <button className="mt-3 text-indigo-300" onClick={()=>setActiveTab('train')}>Travailler cet accord</button>}
                   </div>
                 </section>
 

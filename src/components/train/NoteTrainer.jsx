@@ -10,7 +10,7 @@ const DEFAULT_CONFIG = {
   voice: true // énoncer la lettre (mode clavier)
 }
 
-export default function NoteTrainer() {
+export default function NoteTrainer({onRecord}) {
   const [config, setConfig] = useState(DEFAULT_CONFIG)
   const [phase, setPhase] = useState('setup') // 'setup' | 'playing' | 'result'
   const [results, setResults] = useState([])
@@ -27,6 +27,7 @@ export default function NoteTrainer() {
         key={runId}
         config={config}
         onFinish={(finalResults) => {
+          finalResults.forEach(r=>onRecord?.(r,config))
           setResults(finalResults)
           setPhase('result')
         }}

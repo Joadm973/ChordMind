@@ -44,3 +44,28 @@
     background-color: #ef4444;
   }
 }
+
+.practice { @apply space-y-5; }
+.practice h2 { @apply font-display text-2xl font-bold tracking-tight; }
+.practice button, .practice select, .practice input:not([type=checkbox]) { @apply rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-sm text-slate-100; }
+.practice button:hover, .practice button[aria-pressed=true] { @apply border-indigo-400 bg-indigo-950; }
+.practice button:disabled { @apply opacity-50; }
+.practice button.primary { @apply border-indigo-500 bg-indigo-600 px-5 font-semibold text-white; }
+.practice p, .practice small { @apply text-slate-300; }
+.practice label { @apply flex items-center gap-2 text-sm text-slate-300; }
+.practice input[type=number] { width:5rem; }
+.practice input[type=checkbox] { @apply accent-indigo-500; }
+.practice-card, .practice-hero { @apply space-y-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 sm:p-6; }
+.practice-hero { @apply border-indigo-500/30 bg-gradient-to-br from-indigo-950 to-slate-900; }
+.practice-toolbar, .practice-options { @apply flex flex-wrap items-center gap-2; }
+.practice-menu { @apply grid grid-cols-2 gap-3 sm:grid-cols-3; }
+.practice-menu button { @apply min-h-16 text-left font-semibold; }
+.practice summary { @apply cursor-pointer font-semibold; }
+.practice li { @apply border-t border-slate-800 py-2 text-sm; }
+.practice a { @apply text-xs text-slate-400 underline; }
+.progression { @apply grid grid-cols-4 gap-2 text-center; }
+.progression span { @apply rounded-lg bg-slate-800 p-2 font-semibold; }
+.practice .current { @apply bg-indigo-600 text-white; }
+.rhythm-grid div { display:grid; grid-template-columns:4rem repeat(8,1fr); text-align:center; }
+.course-step { @apply space-y-3 border-t border-slate-800 pt-3; }
+.practice fieldset { @apply space-y-3; }
