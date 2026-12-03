@@ -16,3 +16,5 @@ Dans la séance du jour, la note à réviser n’est pas toujours liée à l’a
 **Séance express (`6c3e8f3`).** Sous *S’entraîner*, utiliser *Démarrer la séance express* ou *Sur mon piano* pour pratiquer les notes blanches, un accord et l’improvisation en cinq minutes ; la séance de 30 minutes et l’historique sont conservés. Voir AGENTS.md.
 
 **Analyser par MIDI (`b5df8ea`).** Dans *Analyser → Fichier MIDI*, choisir un fichier local, régler les bornes, la vitesse et la boucle, puis observer les notes pendant la lecture. La recherche par titre reste à part. Aucun envoi, aucune persistance après la sortie de cet écran et pas de détermination automatique des mains.
+
+**Navigation par icônes (`775b13d`).** De gauche à droite : Apprendre, S’entraîner (vue initiale), Analyser. Le logo seul est centré dans l’en-tête principal ; le bouton Retour et les titres des sous-pages ne changent pas.

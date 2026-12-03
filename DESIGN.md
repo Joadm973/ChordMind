@@ -24,7 +24,7 @@ Sur tablette (768 px et plus), la page occupe toute la largeur, jusqu’à 96 re
 
 ## Navigation et jeu
 
-Les trois destinations sont S’entraîner, Apprendre et Analyser. Placer leurs icônes et libellés en bas. Sur une sous-page, le retour appelle le parent enregistré par la vue. Libérer le bas de l’écran dans un exercice. Garder les réglages accessibles sans quitter le jeu. Conserver une octave pour la reconnaissance de notes, deux pour les accords, gammes et renversements. Les touches de piano suivent la géométrie musicale. Sur les petites touches noires, protéger la précision des zones tactiles et le multitouch.
+Centrer le logo seul dans l’en-tête des vues principales. Dans la barre du bas, afficher uniquement les icônes : Apprendre (livre), S’entraîner (clavier), Analyser (onde). Garder un nom accessible pour chacune et l’onglet actif en corail. L’app s’ouvre toujours sur S’entraîner. Sur une sous-page, le retour appelle le parent enregistré par la vue. Libérer le bas de l’écran dans un exercice. Garder les réglages accessibles sans quitter le jeu. Conserver une octave pour la reconnaissance de notes, deux pour les accords, gammes et renversements. Les touches de piano suivent la géométrie musicale. Sur les petites touches noires, protéger la précision des zones tactiles et le multitouch.
 
 ## Animation et iOS
 
