@@ -207,6 +207,12 @@ test('Studio sombre en PWA, navigation au pouce et texte agrandi', async ({page}
   const cdp=await page.context().newCDPSession(page)
   await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:62,bottom:34}})
   await expect(page).toHaveTitle('Piano Libre')
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(24, 23, 21)')
+  await expect(page.locator('body')).toHaveCSS('color', 'rgb(246, 238, 227)')
+  await expect(page.locator('.practice-hero')).toHaveCSS('background-color', 'rgb(37, 33, 29)')
+  await expect(page.getByRole('button', { name: 'Commencer ma séance' }))
+    .toHaveCSS('background-color', 'rgb(240, 163, 139)')
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#181715')
   const nav=page.getByRole('navigation',{name:'Navigation principale'})
   const tab=nav.getByRole('button',{name:'S’entraîner'})
   await expect(tab).toHaveAttribute('aria-current','page')
@@ -224,6 +230,8 @@ test('Studio sombre en PWA, navigation au pouce et texte agrandi', async ({page}
   const manifest=await (await page.request.get('/manifest.webmanifest')).json()
   expect(manifest.name).toBe('Piano Libre')
   expect(manifest.display).toBe('standalone')
+  expect(manifest.theme_color).toBe('#181715')
+  expect(manifest.background_color).toBe('#181715')
 })
 
 test('Construire F : corriger les touches puis réessayer le même accord', async ({page}) => {

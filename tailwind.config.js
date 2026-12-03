@@ -14,12 +14,12 @@ export default {
         ]
       },
       colors: {
-        canvas: '#141516',
-        surface: '#202224',
-        raised: '#292b2d',
-        ink: '#f5f1e9',
-        muted: '#b8b8b2',
-        accent: '#ff927d',
+        canvas: '#181715',
+        surface: '#25211d',
+        raised: '#302a24',
+        ink: '#f6eee3',
+        muted: '#b9aea3',
+        accent: '#f0a38b',
         success: '#8cd4ae',
         difficulty: '#ffb680'
       }
