@@ -5,6 +5,7 @@ import PianoKeyboard from './components/PianoKeyboard'
 import Quiz from './components/Quiz'
 import Learn from './components/learn/Learn'
 import Practice from './components/practice/Practice'
+import MidiPractice from './components/analysis/MidiPractice'
 import StudioIcon from './components/StudioIcon'
 import Logo from './components/Logo'
 import { useSongAnalysis } from './hooks/useSongAnalysis'
@@ -42,6 +43,7 @@ function findChordDetail(chordsDetail, chordName) {
 
 export default function App() {
   const { result, loading, error, search } = useSongAnalysis()
+  const [analysisSource, setAnalysisSource] = useState('title')
   const [selectedChord, setSelectedChord] = useState(null)
   const [activeTab, setActiveTab] = useState('train')
   // Action du bouton « Retour » déclarée par la section affichée (null à la racine)
@@ -67,14 +69,23 @@ export default function App() {
         </div>
       </header>
       <main className="studio-main">
-        {activeTab === 'analyze' && <div className="analysis-search"><h2>Analyser un morceau</h2><SearchBar onSearch={search} loading={loading}/></div>}
+        {activeTab === 'analyze' && (
+          <div className="analysis-search">
+            <h2>Analyser un morceau</h2>
+            <div className="analysis-source" role="group" aria-label="Source du morceau">
+              <button type="button" aria-pressed={analysisSource === 'title'} onClick={() => setAnalysisSource('title')}>Par titre</button>
+              <button type="button" aria-pressed={analysisSource === 'midi'} onClick={() => setAnalysisSource('midi')}>Fichier MIDI</button>
+            </div>
+            {analysisSource === 'title' ? <SearchBar onSearch={search} loading={loading}/> : <MidiPractice />}
+          </div>
+        )}
         <BackContext.Provider value={registerBack}>
           {activeTab === 'learn' && <Learn />}
 
           {activeTab === 'train' && <Practice songChord={selectedChord} />}
         </BackContext.Provider>
 
-        {activeTab === 'analyze' && (
+        {activeTab === 'analyze' && analysisSource === 'title' && (
           <>
             {/* Loading */}
             {loading && (
