@@ -4,6 +4,17 @@ import { passedDays, weakTarget } from './history.js'
 
 const tonalities = Object.keys(keys)
 
+export const sessionFormats = {
+  daily: {
+    title: 'Ma séance',
+    blocks: [['notes', 5], ['chords', 5], ['scales', 5], ['rhythm', 5], ['improv', 10]]
+  },
+  express: {
+    title: 'Séance express',
+    blocks: [['notes', 1], ['chords', 2], ['improv', 2]]
+  }
+}
+
 // Accords diatoniques d'une tonalité, hors accord diminué. Avec une note, seuls
 // ceux qui la contiennent sont gardés.
 function chordsWith(key, note) {
@@ -16,13 +27,13 @@ function chordsWith(key, note) {
     )
 }
 
-export function dailyPlan(history, physical) {
+export function dailyPlan(history, physical, whiteOnly = false) {
   const studied = new Set(
     history
       .filter((e) => e.skill === 'notes' && e.rating === 'Fluide')
       .map((e) => e.target)
   )
-  const pool = WHITE_PITCHES.every((n) => studied.has(n))
+  const pool = !whiteOnly && WHITE_PITCHES.every((n) => studied.has(n))
     ? ALL_PITCHES
     : WHITE_PITCHES
   // La note prioritaire peut être n'importe quelle touche du clavier.
@@ -113,5 +124,15 @@ export function dailyPlan(history, physical) {
           ' et improvise en ' +
           scaleKey +
           '.'
+  }
+}
+
+export function expressPlan(history, physical) {
+  return {
+    ...dailyPlan(history, physical, true),
+    noteCount: 8,
+    limit: 5,
+    stage2: false,
+    guide: 2
   }
 }

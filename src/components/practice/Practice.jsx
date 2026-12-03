@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { preparePiano } from '../../utils/sound'
-import { dailyPlan } from './session'
+import { dailyPlan, expressPlan, sessionFormats } from './session'
 import { keys, skills } from './music'
 import { readList, record } from './history'
 import { useInstrument } from './useInstrument'
@@ -13,7 +13,6 @@ import Course from './Course'
 import Notebook from './Notebook'
 import NoteTrainer from '../train/NoteTrainer'
 
-const blocks = ['notes', 'chords', 'scales', 'rhythm', 'improv']
 const names = {
   ...skills,
   notebook: 'Composer',
@@ -31,6 +30,8 @@ export default function Practice({ songChord }) {
   const [key, setKey] = useState('C')
   const [session, setSession] = useState(null)
   const [remaining, setRemaining] = useState(0)
+  const format = session && sessionFormats[session.format]
+  const lastBlock = session && session.index === format.blocks.length - 1
   const [history, setHistory] = useState(() => readList())
   const [status, setStatus] = useState('')
   const [pending, setPending] = useState(false)
@@ -84,7 +85,9 @@ export default function Practice({ songChord }) {
     setFromSong(song)
     setOrigin(activity === 'course' ? 'course' : null)
     setActivity(id)
-    setSession(day ? { ...day, end: Date.now() + 300000 } : null)
+    const minutes = day && sessionFormats[day.format].blocks[0][1]
+    setRemaining(minutes ? minutes * 60 : 0)
+    setSession(day ? { ...day, end: Date.now() + minutes * 60000 } : null)
   }
   function home(to = null) {
     opening.current++
@@ -103,7 +106,7 @@ export default function Practice({ songChord }) {
   }
   useBack(activity ? back : null, names[activity], Boolean(activity && !['course', 'notebook'].includes(activity)))
   function advance() {
-    if (session.index === blocks.length - 1) {
+    if (lastBlock) {
       home()
       setStatus('Séance terminée. Tes résultats sont enregistrés.')
       return
@@ -112,11 +115,13 @@ export default function Practice({ songChord }) {
     instrument.stop()
     inputRef.current = () => {}
     releaseRef.current = null
-    setActivity(blocks[index])
+    const [nextBlock, minutes] = format.blocks[index]
+    setActivity(nextBlock)
+    setRemaining(minutes * 60)
     setSession({
       ...session,
       index,
-      end: Date.now() + (index === 4 ? 10 : 5) * 60000
+      end: Date.now() + minutes * 60000
     })
   }
   useEffect(() => {
@@ -128,9 +133,13 @@ export default function Practice({ songChord }) {
     const timer = setInterval(update, 500)
     return () => clearInterval(timer)
   }, [session])
-  function day() {
-    setKey(plan.key)
-    open(blocks[0], { ...plan, index: 0 })
+  function startSession(type, onPiano = false) {
+    if (onPiano) instrument.select('physical')
+    const selected = type === 'express'
+      ? expressPlan(history, onPiano || instrument.mode !== 'screen')
+      : plan
+    setKey(selected.key)
+    open(sessionFormats[type].blocks[0][0], { ...selected, format: type, index: 0 })
   }
   const settings = <>
       <div className="practice-toolbar">
@@ -204,10 +213,24 @@ export default function Practice({ songChord }) {
             <div className="session-title"><h2>Ma séance du jour</h2><span><StudioIcon name="clock" size={15}/>30 min</span></div>
             <p>{plan.reason}</p>
             <SessionScore plan={plan}/>
-            <button className="primary" disabled={pending} onClick={day}>
+            <button className="primary" disabled={pending} onClick={() => startSession('daily')}>
               <StudioIcon name="play" size={16}/> Commencer ma séance
             </button>
           </div>
+          <section className="practice-card" aria-label="Entraînement rapide">
+            <h2>Séance express · 5 min</h2>
+            <p>1 min de notes blanches, 2 min sur un accord, 2 min d’improvisation.</p>
+            <div className="practice-options">
+              <button disabled={pending} onClick={() => startSession('express')}>
+                Démarrer la séance express
+              </button>
+              {instrument.mode !== 'physical' && (
+                <button disabled={pending} onClick={() => startSession('express', true)}>
+                  Sur mon piano
+                </button>
+              )}
+            </div>
+          </section>
           </div>
           <div className="practice-secondary">
           <h2>Exercices libres</h2>
@@ -268,7 +291,7 @@ export default function Practice({ songChord }) {
           {session && (
             <div className="session-progress">
               <b>
-                Ma séance · {session.index + 1}/5 · {names[activity]}
+                {format.title} · {session.index + 1}/{format.blocks.length} · {names[activity]}
               </b>
               <span>
                 {remaining
@@ -276,10 +299,10 @@ export default function Practice({ songChord }) {
                     ' min ' +
                     String(remaining % 60).padStart(2, '0') +
                     ' s'
-                  : 'Bloc terminé'}
+                  : session.format === 'express' ? 'Temps conseillé écoulé' : 'Bloc terminé'}
               </span>
               <button onClick={advance}>
-                {session.index === 4 ? 'Terminer la séance' : 'Bloc suivant'}
+                {lastBlock ? 'Terminer la séance' : 'Bloc suivant'}
               </button>
             </div>
           )}

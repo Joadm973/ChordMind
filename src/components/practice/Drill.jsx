@@ -155,6 +155,7 @@ export default function Drill({
   const sequence = skill === 'scales' ? [...notes, notes[0] + 12] : melody
   const isSequence =
     skill === 'scales' || (skill === 'ear' && ear === 'Mélodie')
+  const noteCount = daily?.noteCount ?? 20
   const physical = instrument.mode === 'physical'
   const measured = skill === 'notes' && !physical
   function evaluate(rating, ms) {
@@ -205,8 +206,8 @@ export default function Drill({
     []
   )
   // Notes : la note suivante arrive toute seule, le temps de lire le résultat.
-  // La 20e note ouvre le récapitulatif de la série.
-  const autoNext = skill === 'notes' && !!answer && series.length < 20
+  // La dernière note ouvre le récapitulatif de la série.
+  const autoNext = skill === 'notes' && !!answer && series.length < noteCount
   useEffect(() => {
     if (!autoNext) return
     const timer = setTimeout(next, answer === 'Fluide' ? 600 : 1200)
@@ -300,7 +301,7 @@ export default function Drill({
     const prompts =
       skill === 'notes'
         ? Array.from(
-            { length: 20 },
+            { length: noteCount },
             (_, i) => pool[(i * 3 + round) % pool.length]
           )
         : [0, 3, 4, 0, 5, 3, 4, 0].map((d) => diatonic(tonality, d).name)
@@ -314,12 +315,12 @@ export default function Drill({
       />
     )
   }
-  if (series.length === 20 && answer)
+  if (series.length === noteCount && answer)
     return (
       <section>
         <h2>Série terminée</h2>
         <p>
-          {series.filter((r) => r !== 'À revoir').length} / 20 notes retrouvées.
+          {series.filter((r) => r !== 'À revoir').length} / {noteCount} notes retrouvées.
         </p>
         <button
           onClick={() => {
@@ -334,7 +335,7 @@ export default function Drill({
     )
   return (
     <section className="practice-card">
-      {!active && !answer && skill === 'notes' && (
+      {!active && !answer && skill === 'notes' && !daily?.noteCount && (
         <div className="practice-options">
           <label>
             Touches
@@ -414,13 +415,13 @@ export default function Drill({
       )}
       {measured && !active ? (
         <button className="primary" onClick={() => setActive(true)}>
-          Démarrer les 20 notes
+          Démarrer les {noteCount} notes
         </button>
       ) : (
         <>
           {skill === 'notes' && (
             <small>
-              Note {series.length + (answer ? 0 : 1)} / 20 · {limit} s
+              Note {series.length + (answer ? 0 : 1)} / {noteCount} · {limit} s
             </small>
           )}
           {/* La piste garde sa place après la réponse : le clavier ne doit pas bouger. */}

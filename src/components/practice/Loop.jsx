@@ -105,7 +105,9 @@ export default function Loop({
         {rhythm
           ? daily?.coordination ||
             'Écoute chaque main, puis réunis les deux motifs.'
-          : 'Joue une courte phrase sur le premier accord. Garde une note commune quand l’accord change.'}
+          : daily?.format === 'express'
+            ? 'Joue une note par mesure. Sur ton piano, ajoute la basse à gauche quand tu te sens prêt. Essaie de tenir deux tours sans t’arrêter.'
+            : 'Joue une courte phrase sur le premier accord. Garde une note commune quand l’accord change.'}
       </p>
       <div className="practice-options">
         <label>

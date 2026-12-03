@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dailyPlan } from '../src/components/practice/session.js'
+import { dailyPlan, expressPlan, sessionFormats } from '../src/components/practice/session.js'
 import {
   sameChord,
   diatonic,
@@ -179,4 +179,21 @@ test('Any history yields a coherent plan', () => {
     })
     assertPlan(dailyPlan(history, random() < 0.5), `historique aléatoire n°${run}`)
   }
+})
+
+test('Express is 1 + 2 + 2 minutes and stays on white keys', () => {
+  const history = WHITE_PITCHES.map((target) => ({
+    skill: 'notes', target, rating: 'Fluide', at: Date.now()
+  }))
+  assert.equal(dailyPlan(history, false).allKeys, true)
+  const plan = expressPlan(history, false)
+  assert.equal(plan.allKeys, false)
+  assert.ok(WHITE_PITCHES.includes(plan.focus))
+  assert.equal(plan.noteCount, 8)
+  assert.equal(plan.stage2, false)
+  assert.equal(plan.progression[0], plan.degree)
+  assert.deepEqual(sessionFormats.express.blocks, [
+    ['notes', 1], ['chords', 2], ['improv', 2]
+  ])
+  assert.equal(sessionFormats.daily.blocks.reduce((sum, [, min]) => sum + min, 0), 30)
 })
