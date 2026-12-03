@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { preparePiano } from '../../utils/sound'
 import { dailyPlan, expressPlan, sessionFormats } from './session'
-import { keys, skills } from './music'
+import { freeKeyGroups, keys, skills, tonalityLabel } from './music'
 import { readList, record } from './history'
 import { useInstrument } from './useInstrument'
 import { useBack } from '../../hooks/useBack'
@@ -164,9 +164,13 @@ export default function Practice({ songChord }) {
           !['course', 'legacy', 'notebook', 'notes'].includes(activity) && (
             <label>
               Tonalité
-              <select value={key} onChange={(e) => setKey(e.target.value)}>
-                {Object.keys(keys).map((k) => (
-                  <option key={k}>{k}</option>
+              <select aria-label="Tonalité" value={key} onChange={(e) => setKey(e.target.value)}>
+                {session ? Object.keys(keys).map(k => (
+                  <option key={k} value={k}>{tonalityLabel(k)}</option>
+                )) : freeKeyGroups.map(group => (
+                  <optgroup key={group.label} label={group.label}>
+                    {group.options.map(k => <option key={k} value={k}>{tonalityLabel(k)}</option>)}
+                  </optgroup>
                 ))}
               </select>
             </label>

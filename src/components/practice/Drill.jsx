@@ -12,7 +12,8 @@ import {
   ratings,
   qualities,
   sameChord,
-  scale
+  scale,
+  tonalityLabel
 } from './music'
 import { weakTarget } from './history'
 
@@ -287,7 +288,7 @@ export default function Drill({
             ? 'Joue ' + chordName + ' avec ' + pitch(chord[0]) + ' à la basse'
             : 'Construis ' + chordName
         : skill === 'scales'
-          ? 'Monte la gamme de ' + tonality
+          ? 'Monte la gamme de ' + tonalityLabel(tonality)
           : ear === 'Mélodie'
             ? 'Écoute, puis rejoue les trois notes'
             : 'Écoute et identifie ' +

@@ -45,6 +45,7 @@ export default function Loop({
   const bar = Math.floor(Math.max(0, step || 0) / 8) % 4
   const chord = sequence[bar]
   const allowed = guide === 2 ? chord.notes : scale(tonality)
+  const displayed = allowed.some(n => n >= 72) ? allowed.map(n => n - 12) : allowed
   inputRef.current = () => {}
   details.current = { sequence, tempo, level, hands, click, demo, rhythm }
   useEffect(() => {
@@ -248,7 +249,7 @@ export default function Loop({
         <p>{allowed.map((n) => pitchInKey(n, tonality)).join(' · ')}</p>
       )}
       {instrument.mode !== 'physical' && (
-        <Keyboard instrument={instrument} highlights={guide ? allowed : []} />
+        <Keyboard instrument={instrument} highlights={guide ? displayed : []} />
       )}
       {review && (
         <div>
