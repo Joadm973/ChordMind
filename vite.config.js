@@ -12,8 +12,8 @@ export default defineConfig({
         name: 'Piano Libre',
         short_name: 'Piano Libre',
         description: 'Comprendre les accords au piano',
-        theme_color: '#181715',
-        background_color: '#181715',
+        theme_color: '#101112',
+        background_color: '#101112',
         display: 'standalone',
         icons: [
           {

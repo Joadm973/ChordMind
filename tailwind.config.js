@@ -14,7 +14,7 @@ export default {
         ]
       },
       colors: {
-        canvas: '#181715',
+        canvas: '#101112',
         surface: '#25211d',
         raised: '#302a24',
         ink: '#f6eee3',

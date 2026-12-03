@@ -8,13 +8,13 @@ Piano Libre accompagne le jeu au piano sur iPhone, dans la PWA en portrait et de
 
 | Rôle | Valeur |
 | --- | --- |
-| Fond, surface | #181715, #25211D |
+| Fond, surface | #101112, #25211D |
 | Surface en relief, séparateurs | #302A24, #423A32 |
 | Texte, texte secondaire | #F6EEE3, #B9AEA3 |
 | Action principale, focus | #F0A38B |
 | Réussite, difficulté | #8CD4AE, #FFB680 |
 
-Garder le graphite chaud permanent ; la couleur des touches et les états du clavier validé restent indépendants de la palette d’interface. Employer du texte graphite sur les boutons corail. Accompagner les états de jeu d’un mot ou d’un symbole. Viser un contraste de 4,5:1 pour les textes. Employer la police système de l’appareil, avec titres de page 32/36 px, sections 22/28, texte courant 17/24, légendes 13/18. Réserver les chiffres tabulaires aux temps, mesures et scores. Donner à la note demandée la première place pendant le jeu.
+Garder le fond graphite neutre et les surfaces légèrement chaudes ; la couleur des touches et les états du clavier validé restent indépendants de la palette d’interface. Employer du texte graphite sur les boutons corail. Accompagner les états de jeu d’un mot ou d’un symbole. Viser un contraste de 4,5:1 pour les textes. Employer la police système de l’appareil, avec titres de page 32/36 px, sections 22/28, texte courant 17/24, légendes 13/18. Réserver les chiffres tabulaires aux temps, mesures et scores. Donner à la note demandée la première place pendant le jeu.
 
 ## Composition
 
