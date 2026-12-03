@@ -22,3 +22,5 @@ Dans la séance du jour, la note à réviser n’est pas toujours liée à l’a
 **Mini-leçons pratiques (`1d4180f`).** Dans Apprendre, les trois mini-leçons et leur clavier sont accessibles dès l’accueil, sans déverrouiller la théorie. Le modèle de contenu et le minutage sont dans `src/components/learn/workshops.js`.
 
 **Tonalités libres (`9dc0f77`).** Les exercices avec sélecteur proposent 12 tonalités majeures et 12 mineures naturelles. La séance du jour, l’express et le carnet gardent leur sélection historique.
+
+**Tirage des notes (`1ca23d6`).** Chaque série mélange les notes activées et les propose toutes avant d’en répéter une. Cette règle vaut aussi pour le défilement sur piano physique. Les conseils de révision et les notes d’ouverture d’une séance guidée sont préservés.
