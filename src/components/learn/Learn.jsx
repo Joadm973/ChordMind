@@ -5,6 +5,8 @@ import { useBack } from '../../hooks/useBack'
 import LearnHome from './LearnHome'
 import LevelView from './LevelView'
 import LessonView from './LessonView'
+import Workshop from './Workshop'
+import { WORKSHOPS } from './workshops'
 
 const ALL_LESSONS = PYRAMID.flatMap((level) =>
   level.lessons.map((lesson) => ({ ...lesson, levelId: level.id }))
@@ -22,15 +24,24 @@ export default function Learn() {
           screen: 'level',
           levelId: ALL_LESSONS.find((l) => l.id === view.lessonId)?.levelId
         }
-      : view.screen === 'level'
+      : view.screen === 'level' || view.screen === 'workshop'
         ? { screen: 'home' }
         : null
   useBack(parent && (() => setView(parent)), 'Apprendre')
+
+  function openWorkshop(id) {
+    setView({ screen: 'workshop', id })
+    window.scrollTo(0, 0)
+  }
 
   const getLevelProgress = (levelId) => {
     const level = PYRAMID.find((l) => l.id === levelId)
     const completed = level.lessons.filter((lesson) => isLessonCompleted(lesson.id)).length
     return { completed, total: level.lessons.length }
+  }
+
+  if (view.screen === 'workshop') {
+    return <Workshop key={view.id} lesson={WORKSHOPS.find(lesson => lesson.id === view.id)} />
   }
 
   if (view.screen === 'lesson') {
@@ -68,6 +79,8 @@ export default function Learn() {
       isLevelUnlocked={isLevelUnlocked}
       getLevelProgress={getLevelProgress}
       onSelectLevel={(levelId) => setView({ screen: 'level', levelId })}
+      workshops={WORKSHOPS}
+      onSelectWorkshop={openWorkshop}
     />
   )
 }

@@ -147,7 +147,7 @@ test('Retour dans l’en-tête et notes enchaînées sans clic', async ({ page }
   await page.getByRole('button', { name: /^Les notes/ }).click()
   await expect(page.getByRole('heading', { name: 'Les notes' })).toBeVisible()
   await back.click()
-  await expect(page.getByText('Apprendre la théorie des accords')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Les bases' })).toBeVisible()
   await expect(back).toHaveCount(0)
 
   // S'entraîner : un exercice ouvert depuis Mon parcours ramène à Mon parcours

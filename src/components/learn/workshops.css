@@ -1,0 +1,104 @@
+.learn-section-title {
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.4rem;
+}
+.workshop-list { border-block: 1px solid var(--line); }
+.workshop-list button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 4px;
+  text-align: left;
+}
+.workshop-list button + button { border-top: 1px solid var(--line); }
+.workshop-list button > svg:first-child { color: var(--accent); }
+.workshop-list button > svg:last-child,
+.workshop-list small { color: var(--muted); }
+.workshop-list strong, .workshop-list small { display: block; }
+.workshop-list small { font-size: 0.875rem; }
+.workshop {
+  display: grid;
+  gap: 16px;
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.workshop h2 {
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  font-weight: 680;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  margin-bottom: 8px;
+}
+.workshop p { color: var(--muted); }
+.workshop-card {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+.workshop-switch, .workshop-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.workshop-stages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.workshop-switch button, .workshop-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+.workshop-switch button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.workshop-card .workshop-switch button { flex: 1; }
+.workshop-actions .workshop-primary { background: var(--accent); color: var(--canvas); border-color: transparent; }
+.workshop-beats {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+.workshop-beats li {
+  width: 1.65rem;
+  border-radius: 6px;
+  background: var(--raised);
+  color: var(--muted);
+  text-align: center;
+}
+.workshop-beats li[data-on='true'] { background: var(--accent); color: var(--canvas); }
+.workshop-cues { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.workshop-cues li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 12px;
+  padding: 5px 8px;
+  border-left: 2px solid transparent;
+  font-size: 0.9rem;
+}
+.workshop-cues li span { color: var(--muted); }
+.workshop-cues li[data-on='true'] { border-color: var(--accent); background: var(--raised); }
+.workshop-play { display: grid; gap: 10px; }
+.workshop-play p { font-size: 0.875rem; }
+.workshop-play [data-key]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
