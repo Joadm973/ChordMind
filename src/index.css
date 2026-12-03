@@ -344,6 +344,19 @@ input:focus-visible,
 .practice-card h2 {
   overflow-wrap: anywhere;
 }
+.chord-answer-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chord-answer-row > .practice-options {
+  min-width: 0;
+}
+.chord-continue {
+  flex: none;
+  min-height: 48px;
+}
 .practice-card small {
   font-variant-numeric: tabular-nums;
 }

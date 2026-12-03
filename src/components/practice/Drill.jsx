@@ -275,9 +275,8 @@ export default function Drill({
             .filter((v) => v !== chordName)
             .slice(0, 2)
         ].sort()
-  const choiceTask =
-    (skill === 'ear' && ear !== 'Mélodie') ||
-    (skill === 'chords' && kind === 'Reconnaître')
+  const recognizeChord = skill === 'chords' && kind === 'Reconnaître'
+  const choiceTask = (skill === 'ear' && ear !== 'Mélodie') || recognizeChord
   const text =
     skill === 'notes'
       ? 'Retrouve ' + note
@@ -456,27 +455,39 @@ export default function Drill({
             ))}
           {skill !== 'notes' && <button onClick={listen}>Écouter</button>}
           {choiceTask ? (
-            <div className="practice-options">
-              {choices.map((c) => (
+            <div className={recognizeChord ? 'chord-answer-row' : undefined}>
+              <div className="practice-options">
+                {choices.map((c) => (
+                  <button
+                    key={c}
+                    disabled={!!answer}
+                    onClick={() =>
+                      evaluate(
+                        c === (skill === 'ear' ? earAnswer : chordName)
+                          ? 'Fluide'
+                          : 'À revoir'
+                      )
+                    }
+                  >
+                    {c.includes('–')
+                      ? c
+                          .split('–')
+                          .map((d) => diatonic(tonality, +d).name)
+                          .join(' – ')
+                      : c}
+                  </button>
+                ))}
+              </div>
+              {recognizeChord && (
                 <button
-                  key={c}
-                  disabled={!!answer}
-                  onClick={() =>
-                    evaluate(
-                      c === (skill === 'ear' ? earAnswer : chordName)
-                        ? 'Fluide'
-                        : 'À revoir'
-                    )
-                  }
+                  className="primary chord-continue"
+                  style={answer ? undefined : { visibility: 'hidden' }}
+                  disabled={!answer}
+                  onClick={next}
                 >
-                  {c.includes('–')
-                    ? c
-                        .split('–')
-                        .map((d) => diatonic(tonality, +d).name)
-                        .join(' – ')
-                    : c}
+                  Continuer
                 </button>
-              ))}
+              )}
             </div>
           ) : physical ? (
             <p>Joue sur ton piano, puis évalue ton passage.</p>
@@ -589,7 +600,7 @@ export default function Drill({
                       : chordName)
                   : ''}
               </p>
-              {!autoNext && (
+              {!autoNext && !recognizeChord && (
                 <button className="primary" onClick={next}>
                   Continuer
                 </button>
