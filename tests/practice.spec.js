@@ -446,3 +446,47 @@ test('Tonalités libres : construire B♭ et jouer F♯ mineur sans changer la s
   await expect(tonality.locator('option')).toHaveCount(6)
   await expect(tonality).toHaveValue('C')
 })
+
+test('Notes : l’historique B/D ne monopolise ni les touches ni le défilement', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'standalone', { value: true })
+    localStorage.setItem('chordmind.practice.v1', JSON.stringify(['D', 'B'].map(target => ({
+      skill: 'notes', target, rating: 'À revoir', mode: 'screen', at: Date.now() - 86400000
+    }))))
+  })
+  await page.clock.install()
+  const button = name => page.getByRole('button', { name, exact: true })
+  await page.goto('/')
+  await button('Notes').click()
+  await button('Démarrer les 20 notes').click()
+  const raw = 'CDEFGAB'.split('')
+  const prompt = page.getByRole('heading', { name: /^Retrouve [A-G]$/ })
+  const played = []
+  for (let i = 1; i <= 8; i++) {
+    await expect(page.getByText(`Note ${i} / 20`, { exact: false })).toBeVisible()
+    const note = (await prompt.textContent()).at(-1)
+    played.push(note)
+    if (i === 8) break
+    await page.locator(`[data-key="${note === 'C' ? 'D' : 'C'}4"]`).tap()
+    await expect(page.getByRole('status')).toContainText('À revoir')
+    await page.clock.fastForward(1250)
+  }
+  expect([...played.slice(0, 7)].sort()).toEqual([...raw].sort())
+  expect(played.slice(0, 7)).not.toEqual(raw)
+  expect(played[7]).not.toBe(played[6])
+
+  await button('Retour').click()
+  await page.getByLabel('Instrument').selectOption('physical')
+  await button('Notes').click()
+  await button('Défilement chronométré').click()
+  await button('Démarrer le défilement').click()
+  const scroll = []
+  const scrollPrompt = page.getByRole('heading', { name: /^[A-G]$/ })
+  for (let i = 1; i <= 7; i++) {
+    await expect(page.getByText(`${i} / 20`, { exact: true })).toBeVisible()
+    scroll.push(await scrollPrompt.textContent())
+    if (i !== 7) await page.clock.fastForward(5050)
+  }
+  expect([...scroll].sort()).toEqual([...raw].sort())
+  expect(scroll).not.toEqual(raw)
+})

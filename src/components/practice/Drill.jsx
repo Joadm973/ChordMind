@@ -16,6 +16,7 @@ import {
   tonalityLabel
 } from './music'
 import { weakTarget } from './history'
+import { makeNoteSeries } from './noteSeries'
 
 export function Keyboard({
   instrument,
@@ -68,7 +69,8 @@ export default function Drill({
   daily,
   songChord
 }) {
-  const [scroll, setScroll] = useState(false)
+  const [scroll, setScroll] = useState(null)
+  const [seriesId, setSeriesId] = useState(0)
   const [round, setRound] = useState(0)
   const [kind, setKind] = useState(daily?.stage2 ? 'Renverser' : 'Construire')
   const [quality, setQuality] = useState('auto')
@@ -89,6 +91,17 @@ export default function Drill({
   const committed = useRef(null)
   const notes = scale(tonality)
   const pool = black ? ALL_PITCHES : WHITE_PITCHES
+  const noteCount = daily?.noteCount ?? 20
+  const noteSeries = useRef(null)
+  const seriesKey = [seriesId, black, noteCount, focus].join('|')
+  function makePrompts() {
+    const priorNotes = history.filter(e => e.skill === 'notes' && pool.includes(e.target) && e.rating)
+    const priority = daily?.chordTones ?? (priorNotes.length ? [weakTarget(priorNotes, 'notes', pool)] : [])
+    return makeNoteSeries(pool, noteCount, priority)
+  }
+  if (skill === 'notes' && noteSeries.current?.id !== seriesKey) {
+    noteSeries.current = { id: seriesKey, notes: makePrompts() }
+  }
   // Freeze each prompt while its result updates the shared history.
   const signature = [
     round,
@@ -101,19 +114,13 @@ export default function Drill({
     focus
   ].join('|')
   if (committed.current?.id !== signature) {
-    const poolNow = pool.filter((p) => p !== committed.current?.note)
-    const planned = daily?.chordTones[round]
-    const note =
-      planned && pool.includes(planned)
-        ? planned
-        : weakTarget(history, 'notes', poolNow)
     committed.current = {
       id: signature,
-      note,
       seed: Math.floor(Math.random() * 10000)
     }
   }
-  const { note, seed } = committed.current
+  const note = noteSeries.current?.notes[round % noteCount]
+  const { seed } = committed.current
   const degrees = [0, 5, 3, 4, 1, 2, 6].filter(
     (d) => !diatonic(tonality, d).name.endsWith('dim')
   )
@@ -156,7 +163,6 @@ export default function Drill({
   const sequence = skill === 'scales' ? [...notes, notes[0] + 12] : melody
   const isSequence =
     skill === 'scales' || (skill === 'ear' && ear === 'Mélodie')
-  const noteCount = daily?.noteCount ?? 20
   const physical = instrument.mode === 'physical'
   const measured = skill === 'notes' && !physical
   function evaluate(rating, ms) {
@@ -298,20 +304,13 @@ export default function Drill({
                 Progression: 'la progression'
               }[ear]
   if (scroll && physical) {
-    const prompts =
-      skill === 'notes'
-        ? Array.from(
-            { length: noteCount },
-            (_, i) => pool[(i * 3 + round) % pool.length]
-          )
-        : [0, 3, 4, 0, 5, 3, 4, 0].map((d) => diatonic(tonality, d).name)
     return (
       <ScrollPractice
-        prompts={prompts}
+        prompts={scroll}
         seconds={limit}
         skill={skill}
         save={save}
-        onBack={() => setScroll(false)}
+        onBack={() => setScroll(null)}
       />
     )
   }
@@ -325,6 +324,7 @@ export default function Drill({
         <button
           onClick={() => {
             setSeries([])
+            setSeriesId(id => id + 1)
             next()
             setActive(false)
           }}
@@ -360,7 +360,10 @@ export default function Drill({
         </div>
       )}
       {physical && ['notes', 'chords'].includes(skill) && (
-        <button onClick={() => setScroll(true)}>Défilement chronométré</button>
+        <button onClick={() => setScroll(skill === 'notes'
+          ? makePrompts()
+          : [0, 3, 4, 0, 5, 3, 4, 0].map(d => diatonic(tonality, d).name)
+        )}>Défilement chronométré</button>
       )}
       {skill === 'chords' && (
         <div className="practice-options">
