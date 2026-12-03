@@ -28,6 +28,8 @@ Centrer le logo seul dans l’en-tête des vues principales. Dans la barre du ba
 
 Dans Apprendre, séparer les mini-leçons jouables des bases théoriques. Les mini-leçons restent ouvertes sans quiz : une idée, un exemple à écouter, puis les touches à jouer en lettres anglaises. Garder les accords, les temps et les mains lisibles sans partition.
 
+Dans les réglages des exercices libres, présenter les 24 tonalités dans le sélecteur natif : Pour commencer (les six tonalités d’origine), Majeures, Mineures. Les séances guidées restent centrées sur les six tonalités d’origine.
+
 ## Animation et iOS
 
 Colorer immédiatement la touche à l’appui sans la déplacer. Réserver l’espace du compteur, de la piste et du commentaire pendant toute la série. Garder les transitions d’interface entre 120 et 180 ms. Respecter la réduction des animations, avec maintien de l’information temporelle. Appliquer les marges de sécurité haute, basse et latérales une fois par bord. Préserver le zoom, le focus visible et la sélection du texte. Champs à 16 px minimum. Limiter le survol aux pointeurs compatibles.

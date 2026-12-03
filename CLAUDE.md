@@ -20,3 +20,5 @@ Dans la séance du jour, la note à réviser n’est pas toujours liée à l’a
 **Navigation par icônes (`775b13d`).** De gauche à droite : Apprendre, S’entraîner (vue initiale), Analyser. Le logo seul est centré dans l’en-tête principal ; le bouton Retour et les titres des sous-pages ne changent pas.
 
 **Mini-leçons pratiques (`1d4180f`).** Dans Apprendre, les trois mini-leçons et leur clavier sont accessibles dès l’accueil, sans déverrouiller la théorie. Le modèle de contenu et le minutage sont dans `src/components/learn/workshops.js`.
+
+**Tonalités libres (`9dc0f77`).** Les exercices avec sélecteur proposent 12 tonalités majeures et 12 mineures naturelles. La séance du jour, l’express et le carnet gardent leur sélection historique.
