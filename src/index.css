@@ -70,6 +70,7 @@ input:focus-visible,
   min-height: 56px;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
 }
 .studio-header h1 {
@@ -112,13 +113,9 @@ input:focus-visible,
 }
 .studio-nav button {
   display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 3px;
+  place-items: center;
   min-height: 54px;
   color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 550;
 }
 .studio-nav [aria-current='page'] {
   color: var(--accent);

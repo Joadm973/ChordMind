@@ -12,8 +12,8 @@ import { useSongAnalysis } from './hooks/useSongAnalysis'
 import { BackContext } from './hooks/useBack'
 
 const TABS = [
-  { id: 'train', label: 'S’entraîner' },
   { id: 'learn', label: 'Apprendre' },
+  { id: 'train', label: 'S’entraîner' },
   { id: 'analyze', label: 'Analyser' }
 ]
 
@@ -63,9 +63,13 @@ export default function App() {
     <div className="studio" data-focused={Boolean(back?.focus)}>
       <header className="studio-header">
         <div className="studio-header-inner">
-          {back ? <button className="back-button" aria-label="Retour" onClick={back.run}><StudioIcon name="back" size={18}/>Retour</button>
-            : <Logo size={28}/>}
-          <h1>{back?.title || 'Piano Libre'}</h1>
+          {back ? <>
+            <button className="back-button" aria-label="Retour" onClick={back.run}><StudioIcon name="back" size={18}/>Retour</button>
+            <h1>{back.title}</h1>
+          </> : <>
+            <Logo size={28}/>
+            <h1 className="sr-only">Piano Libre</h1>
+          </>}
         </div>
       </header>
       <main className="studio-main">
@@ -150,7 +154,17 @@ export default function App() {
         )}
       </main>
       {!back?.focus && <nav aria-label="Navigation principale" className="studio-nav"><div>
-        {TABS.map(tab=><button key={tab.id} aria-current={activeTab===tab.id?'page':undefined} onClick={()=>{setActiveTab(tab.id);window.scrollTo(0,0)}}><StudioIcon name={tab.id}/><span>{tab.label}</span></button>)}
+        {TABS.map(tab => (
+          <button
+            key={tab.id}
+            type="button"
+            aria-label={tab.label}
+            aria-current={activeTab === tab.id ? 'page' : undefined}
+            onClick={() => { setActiveTab(tab.id); window.scrollTo(0, 0) }}
+          >
+            <StudioIcon name={tab.id} size={26}/>
+          </button>
+        ))}
       </div></nav>}
     </div>
   )
