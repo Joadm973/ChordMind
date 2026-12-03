@@ -9,7 +9,7 @@ Piano Libre accompagne un pianiste qui souhaite reconnaître les notes, construi
 | Entrée | Fonctionnalités |
 | --- | --- |
 | Analyser | Recherche d’un morceau, structure, progression, visualisation des accords, quiz, import MIDI local avec boucle ralentie et passage à l’entraînement pour les symboles d’accord pris en charge. |
-| Apprendre | Leçons progressives sur les notes, intervalles et accords. Les quiz débloquent les leçons suivantes. |
+| Apprendre | Leçons progressives sur les notes, intervalles et accords. Les quiz débloquent les leçons suivantes. Les trois mini-leçons pratiques sont indépendantes de la progression. |
 | S’entraîner | Séance quotidienne de 30 minutes, séance express de 5 minutes et exercices libres. Séries de 20 notes, délais de 5 à 1,5 s, accords et renversements, gammes, oreille, indépendance des mains, métronome et boucles d’improvisation. |
 | Mon parcours | Quatre étapes sur douze semaines indicatives. Le bilan pratique est déclaré par l’élève sur deux journées distinctes. |
 | Carnet de composition | Sections A/B, mélodie, accords et basses, écoute, sauvegarde locale et export MIDI. |
@@ -77,3 +77,5 @@ Lire [DESIGN.md](DESIGN.md) avant de toucher à la présentation. Les skills loc
 - **Import local MIDI dans Analyser** (`b5df8ea`). Fichiers `.mid` ou `.midi` standard 0/1 jusqu’à 2 Mo, sans envoi ni sauvegarde du fichier. Début et fin du passage sont réglables en secondes ; lecture de 25 à 100 %, boucle et notes affichées. Sortir de l’écran arrête la lecture et efface l’import. Les pistes rythmiques et les notes hors de l’étendue A0–C8 ne sont pas lues. La partition (non importée dans l’app) est la référence pour distinguer les mains et les doigtés. La recherche par titre, le clavier et le son de piano existants restent en place. Vérifier la régression par `node --test tests/*.test.js` et Playwright.
 
 - **En-tête et navigation** (`775b13d`). Logo seul centré dans les vues principales ; les titres et le bouton Retour des sous-pages restent en place. En bas : Apprendre, S’entraîner, Analyser, uniquement par icônes avec noms accessibles. S’entraîner reste la vue initiale. Vérification : 14 tests de logique et 10 scénarios Chromium réussis.
+
+- **Mini-leçons dans Apprendre** (`1d4180f`). Renversements C–G, deux mains (temps 1/3 puis ensemble sur 1, C–G–Am–F) et improvisation C/E/G sur boucle C–Am. Démonstrations au piano échantillonné, touches guidées, sélection manuelle de la mesure. Aucun quiz ou branchement requis. Le clavier des exercices et les déblocages théoriques restent inchangés. Le son s’arrête en quittant la mini-leçon.

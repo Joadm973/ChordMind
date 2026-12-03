@@ -18,3 +18,5 @@ Dans la séance du jour, la note à réviser n’est pas toujours liée à l’a
 **Analyser par MIDI (`b5df8ea`).** Dans *Analyser → Fichier MIDI*, choisir un fichier local, régler les bornes, la vitesse et la boucle, puis observer les notes pendant la lecture. La recherche par titre reste à part. Aucun envoi, aucune persistance après la sortie de cet écran et pas de détermination automatique des mains.
 
 **Navigation par icônes (`775b13d`).** De gauche à droite : Apprendre, S’entraîner (vue initiale), Analyser. Le logo seul est centré dans l’en-tête principal ; le bouton Retour et les titres des sous-pages ne changent pas.
+
+**Mini-leçons pratiques (`1d4180f`).** Dans Apprendre, les trois mini-leçons et leur clavier sont accessibles dès l’accueil, sans déverrouiller la théorie. Le modèle de contenu et le minutage sont dans `src/components/learn/workshops.js`.

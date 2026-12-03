@@ -26,6 +26,8 @@ Sur tablette (768 px et plus), la page occupe toute la largeur, jusqu’à 96 re
 
 Centrer le logo seul dans l’en-tête des vues principales. Dans la barre du bas, afficher uniquement les icônes : Apprendre (livre), S’entraîner (clavier), Analyser (onde). Garder un nom accessible pour chacune et l’onglet actif en corail. L’app s’ouvre toujours sur S’entraîner. Sur une sous-page, le retour appelle le parent enregistré par la vue. Libérer le bas de l’écran dans un exercice. Garder les réglages accessibles sans quitter le jeu. Conserver une octave pour la reconnaissance de notes, deux pour les accords, gammes et renversements. Les touches de piano suivent la géométrie musicale. Sur les petites touches noires, protéger la précision des zones tactiles et le multitouch.
 
+Dans Apprendre, séparer les mini-leçons jouables des bases théoriques. Les mini-leçons restent ouvertes sans quiz : une idée, un exemple à écouter, puis les touches à jouer en lettres anglaises. Garder les accords, les temps et les mains lisibles sans partition.
+
 ## Animation et iOS
 
 Colorer immédiatement la touche à l’appui sans la déplacer. Réserver l’espace du compteur, de la piste et du commentaire pendant toute la série. Garder les transitions d’interface entre 120 et 180 ms. Respecter la réduction des animations, avec maintien de l’information temporelle. Appliquer les marges de sécurité haute, basse et latérales une fois par bord. Préserver le zoom, le focus visible et la sélection du texte. Champs à 16 px minimum. Limiter le survol aux pointeurs compatibles.
