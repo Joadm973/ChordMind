@@ -1,5 +1,11 @@
 import { WHITE_KEYS, BLACK_KEYS, pitchOf } from '../utils/notes'
 
+const EXTENDED_WHITE_KEYS = [...WHITE_KEYS, ...WHITE_KEYS.slice(0, 7).map(key => pitchOf(key) + '5')]
+const EXTENDED_BLACK_KEYS = [
+  ...BLACK_KEYS,
+  ...BLACK_KEYS.slice(0, 5).map(({leftWhite, note}) => ({ leftWhite: leftWhite + 14, note: pitchOf(note) + '5' }))
+]
+
 // Enharmonic equivalents → canonical sharp form
 const ENHARMONIC = {
   'Db':'C#','Eb':'D#','Fb':'E','Gb':'F#',
@@ -37,7 +43,7 @@ function normalizeNote(raw) {
 }
 
 /** Build the set of keyboard key names that belong to the active chord */
-function buildActiveSet(chordDetail) {
+function buildActiveSet(chordDetail, whites, blacks) {
   if (!chordDetail) return new Set()
   const notes = chordDetail.notes ?? []
   const result = new Set()
@@ -48,13 +54,13 @@ function buildActiveSet(chordDetail) {
 
     if (hasOctave) {
       // Exact match: only add if key exists in our range
-      if (WHITE_KEYS.includes(norm) || BLACK_KEYS.some(k => k.note === norm)) {
+      if (whites.includes(norm) || blacks.some(k => k.note === norm)) {
         result.add(norm)
       }
     } else {
       // No octave: match all keys whose letter part equals norm exactly
-      WHITE_KEYS.forEach(k => { if (pitchOf(k) === norm) result.add(k) })
-      BLACK_KEYS.forEach(k => { if (pitchOf(k.note) === norm) result.add(k.note) })
+      whites.forEach(k => { if (pitchOf(k) === norm) result.add(k) })
+      blacks.forEach(k => { if (pitchOf(k.note) === norm) result.add(k.note) })
     }
   })
 
@@ -77,7 +83,7 @@ const STATE_FILL = { correct: '#8cd4ae', wrong: '#ffb680' }
  *  - `onKeyPress(note)` rend les touches cliquables (ex. "C#3")
  *  - `keyStates` colore des touches : { "C3": "correct" | "wrong" }
  *  - `hideLabels` masque les noms de notes (sauf sur les touches ayant un état)
- *  - `octave` (3 ou 4) n'affiche qu'une octave, donc des touches deux fois plus grandes
+ *  - `octave` affiche une octave ; `firstOctave` et `lastOctave` définissent la plage sinon
  *  - `maxWidth` largeur maximale en px
  */
 export default function PianoKeyboard({
@@ -88,14 +94,20 @@ export default function PianoKeyboard({
   keyStates = {},
   hideLabels = false,
   octave,
+  firstOctave = 3,
+  lastOctave = 4,
   maxWidth
 }) {
-  const whites = octave ? WHITE_KEYS.filter((k) => k.endsWith(String(octave))) : WHITE_KEYS
-  const blacks = octave ? BLACK_KEYS.filter((k) => k.note.endsWith(String(octave))) : BLACK_KEYS
-  const firstWhite = WHITE_KEYS.indexOf(whites[0])
+  const inRange = note => {
+    const number = Number(note.at(-1))
+    return number >= (octave ?? firstOctave) && number <= (octave ?? lastOctave)
+  }
+  const whites = EXTENDED_WHITE_KEYS.filter(inRange)
+  const blacks = EXTENDED_BLACK_KEYS.filter(key => inRange(key.note))
+  const firstWhite = EXTENDED_WHITE_KEYS.indexOf(whites[0])
   const totalWidth = whites.length * WHITE_W
-  const active = buildActiveSet(activeChordDetail)
-  const changed = changedNote ? buildActiveSet({ notes: [changedNote] }) : new Set()
+  const active = buildActiveSet(activeChordDetail, whites, blacks)
+  const changed = changedNote ? buildActiveSet({ notes: [changedNote] }, whites, blacks) : new Set()
   const interactive = typeof onKeyPress === 'function'
 
   const keyProps = (note) => ({

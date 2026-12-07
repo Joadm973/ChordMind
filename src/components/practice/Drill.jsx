@@ -23,6 +23,8 @@ export function Keyboard({
   keyStates,
   hideLabels = false,
   octave,
+  firstOctave,
+  lastOctave,
   maxWidth = 1400
 }) {
   return (
@@ -30,6 +32,8 @@ export function Keyboard({
       hideLabels={hideLabels}
       keyStates={keyStates}
       octave={octave}
+      firstOctave={firstOctave}
+      lastOctave={lastOctave}
       maxWidth={maxWidth}
       activeChordDetail={{
         notes: [...highlights, ...instrument.pressed].map(keyName)
@@ -40,20 +44,25 @@ export function Keyboard({
   )
 }
 // Keep any matching notes in the octave the learner actually chose.
-function chordCorrection(chord, selected) {
+function chordCorrection(chord, selected, low, high) {
   const states = {}
   const expected = new Set(chord.map(pitch))
-  const visible = selected.filter(n => n >= 48 && n < 72)
+  const visible = selected.filter(n => n >= low && n < high)
   for (const n of visible) {
     states[keyName(n)] = expected.has(pitch(n)) ? 'correct' : 'wrong'
   }
   for (const n of chord) {
     if (!visible.some(played => pitch(played) === pitch(n))) {
-      const shown = n >= 48 && n < 72 ? n : 60 + n % 12
+      const shown = n >= low && n < high ? n : high - 12 + n % 12
       states[keyName(shown)] = 'correct'
     }
   }
   return states
+}
+const chordKeyboards = {
+  standard: { first: 3, last: 4, label: 'C3–B4' },
+  upper: { first: 4, last: 5, label: 'C4–B5' },
+  full: { first: 3, last: 5, label: 'C3–B5' },
 }
 const intervals = ['Tierce mineure', 'Tierce majeure', 'Quinte']
 const earTypes = ['Qualité', 'Intervalle', 'Mélodie', 'Progression']
@@ -72,6 +81,7 @@ export default function Drill({
   const [round, setRound] = useState(0)
   const [kind, setKind] = useState(daily?.stage2 ? 'Renverser' : 'Construire')
   const [quality, setQuality] = useState('auto')
+  const [chordKeyboard, setChordKeyboard] = useState('standard')
   const [ear, setEar] = useState(earTypes[0])
   const [black, setBlack] = useState(!!daily?.allKeys || !!focus?.includes('#'))
   const [limit, setLimit] = useState(daily?.limit ?? 5)
@@ -288,6 +298,11 @@ export default function Drill({
         ].sort()
   const recognizeChord = skill === 'chords' && kind === 'Reconnaître'
   const choiceTask = (skill === 'ear' && ear !== 'Mélodie') || recognizeChord
+  const adjustableKeyboard = skill === 'chords' && !recognizeChord && !physical
+  const { first, last } = chordKeyboards[chordKeyboard]
+  const lowKey = (first + 1) * 12
+  const highKey = (last + 2) * 12
+  const selectionOutsideRange = adjustableKeyboard && selected.some(n => n < lowKey || n >= highKey)
   const text =
     skill === 'notes'
       ? 'Retrouve ' + note
@@ -402,6 +417,16 @@ export default function Drill({
               ))}
             </select>
           </label>
+          {adjustableKeyboard && (
+            <label>
+              Clavier
+              <select value={chordKeyboard} onChange={(e) => setChordKeyboard(e.target.value)}>
+                {Object.entries(chordKeyboards).map(([id, range]) => (
+                  <option key={id} value={id}>{range.label}</option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
       )}
       {skill === 'ear' && (
@@ -503,13 +528,18 @@ export default function Drill({
             <Keyboard
               instrument={instrument}
               highlights={skill === 'chords' ? selected : []}
-              keyStates={showCorrection ? chordCorrection(chord, selected) : undefined}
+              keyStates={showCorrection ? chordCorrection(chord, selected, lowKey, highKey) : undefined}
+              firstOctave={adjustableKeyboard ? first : undefined}
+              lastOctave={adjustableKeyboard ? last : undefined}
               hideLabels={skill === 'notes'}
               // La note est reconnue dans n'importe quelle octave : une seule,
               // plus grande, suffit. Gammes et accords gardent les deux octaves.
               octave={skill === 'notes' ? 4 : undefined}
               maxWidth={skill === 'notes' ? 1000 : 1400}
             />
+          )}
+          {selectionOutsideRange && (
+            <small>Notes sélectionnées : {[...selected].sort((a, b) => a - b).map(keyName).join(' · ')}</small>
           )}
           {!physical && skill === 'chords' && !choiceTask && !showCorrection && (
             <button
