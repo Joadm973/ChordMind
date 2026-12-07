@@ -26,3 +26,5 @@ Dans la séance du jour, la note à réviser n’est pas toujours liée à l’a
 **Tirage des notes (`1ca23d6`).** Chaque série mélange les notes activées et les propose toutes avant d’en répéter une. Cette règle vaut aussi pour le défilement sur piano physique. Les conseils de révision et les notes d’ouverture d’une séance guidée sont préservés.
 
 **Enchaînement des accords (`c4e037f`).** Dans Construire et Renverser, le piano physique passe au prochain accord après l’autoévaluation, et le clavier tactile/MIDI après une réponse juste. Reconnaître, la correction au clavier et le passage au bloc suivant restent manuels.
+
+**Variété du tirage (`a4fee8e`).** En entraînement libre, le mélange renouvelle la première note et évite les suites de quatre notes dans le même sens ou trois petits écarts consécutifs. Toutes les touches activées sont toujours couvertes par passage ; les notes d’ouverture du parcours guidé restent en place.
