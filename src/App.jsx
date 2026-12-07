@@ -10,6 +10,7 @@ import StudioIcon from './components/StudioIcon'
 import Logo from './components/Logo'
 import { useSongAnalysis } from './hooks/useSongAnalysis'
 import { BackContext } from './hooks/useBack'
+import { useScreenWakeLock } from './hooks/useScreenWakeLock'
 
 const TABS = [
   { id: 'learn', label: 'Apprendre' },
@@ -42,6 +43,7 @@ function findChordDetail(chordsDetail, chordName) {
 }
 
 export default function App() {
+  useScreenWakeLock()
   const { result, loading, error, search } = useSongAnalysis()
   const [analysisSource, setAnalysisSource] = useState('title')
   const [selectedChord, setSelectedChord] = useState(null)
