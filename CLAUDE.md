@@ -30,3 +30,5 @@ Dans la séance du jour, la note à réviser n’est pas toujours liée à l’a
 **Variété du tirage (`a4fee8e`).** En entraînement libre, le mélange renouvelle la première note et évite les suites de quatre notes dans le même sens ou trois petits écarts consécutifs. Toutes les touches activées sont toujours couvertes par passage ; les notes d’ouverture du parcours guidé restent en place.
 
 **Écran allumé (`1b8f866`).** Le hook `useScreenWakeLock` s’applique à toute l’app visible, se libère en arrière-plan et reprend au retour. Le refus ou l’absence de l’API ne bloque pas la pratique. Voir AGENTS.md.
+
+**Octave C5 (`c8bc138`).** Le sélecteur Clavier dans Accords → Construire ou Renverser permet de jouer jusqu’à B5, sans modifier la taille du clavier par défaut. Les notes déjà choisies restent sélectionnées au changement de plage.
