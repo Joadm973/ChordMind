@@ -15,7 +15,6 @@ import {
   scale,
   tonalityLabel
 } from './music'
-import { weakTarget } from './history'
 import { makeNoteSeries } from './noteSeries'
 
 export function Keyboard({
@@ -63,7 +62,6 @@ export default function Drill({
   tonality,
   instrument,
   inputRef,
-  history,
   save,
   focus,
   daily,
@@ -95,9 +93,7 @@ export default function Drill({
   const noteSeries = useRef(null)
   const seriesKey = [seriesId, black, noteCount, focus].join('|')
   function makePrompts() {
-    const priorNotes = history.filter(e => e.skill === 'notes' && pool.includes(e.target) && e.rating)
-    const priority = daily?.chordTones ?? (priorNotes.length ? [weakTarget(priorNotes, 'notes', pool)] : [])
-    return makeNoteSeries(pool, noteCount, priority)
+    return makeNoteSeries(pool, noteCount, daily?.chordTones)
   }
   if (skill === 'notes' && noteSeries.current?.id !== seriesKey) {
     noteSeries.current = { id: seriesKey, notes: makePrompts() }

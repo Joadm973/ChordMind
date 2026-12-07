@@ -350,7 +350,6 @@ export default function Practice({ songChord }) {
               tonality={key}
               instrument={instrument}
               inputRef={inputRef}
-              history={history}
               save={save}
               focus={session?.focus}
               daily={session}
