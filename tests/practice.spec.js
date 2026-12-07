@@ -106,7 +106,8 @@ test('Connexion et déconnexion MIDI', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('Fluide')
   await page.evaluate(() => window.disconnect())
   await expect(page.getByLabel('Instrument')).toHaveValue('physical')
-  await btn('Continuer').click()
+  await expect(btn('Continuer')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Construis Am' })).toBeVisible()
   await btn('Avec hésitation').click()
   const history = await page.evaluate(() =>
     JSON.parse(localStorage.getItem('chordmind.practice.v1'))
@@ -272,7 +273,7 @@ test('Construire F : corriger les touches puis réessayer le même accord', asyn
   for (const n of ['C3','F3','A3']) await key(n).tap()
   await button('Valider les notes').click()
   await expect(page.getByRole('status')).toContainText('Avec hésitation')
-  await button('Continuer').click()
+  await expect(button('Continuer')).toHaveCount(0)
   await expect(page.getByRole('heading', {name:'Construis Dm'})).toBeVisible()
 })
 
@@ -376,6 +377,32 @@ test('Séance express sur piano physique sans clavier ni MIDI', async ({ page })
   await expect(page.locator('[data-key]')).toHaveCount(0)
   await btn('Retour').click()
   await expect(page.getByRole('heading', { name: 'Ma séance du jour' })).toBeVisible()
+})
+
+test('Séance du jour sur piano physique : les accords s’enchaînent après chaque évaluation', async ({ page }) => {
+  const button = name => page.getByRole('button', { name, exact: true })
+  await page.goto('/')
+  await page.getByLabel('Instrument').selectOption('physical')
+  await button('Commencer ma séance').click()
+  await button('Bloc suivant').click()
+  await expect(page.locator('.session-progress')).toContainText('Ma séance · 2/5 · Accords')
+  const heading = page.getByRole('heading', { name: /^Construis / })
+  await expect(heading).toBeVisible()
+
+  for (const rating of ['Fluide', 'Avec hésitation', 'À revoir']) {
+    const prompt = await heading.textContent()
+    await button(rating).click()
+    await expect(button('Continuer')).toHaveCount(0)
+    await expect(heading).not.toHaveText(prompt)
+    await expect(button('Fluide')).toBeEnabled()
+  }
+
+  const records = await page.evaluate(() => JSON.parse(localStorage.getItem('chordmind.practice.v1')))
+  expect(records.map(record => [record.skill, record.mode, record.rating])).toEqual([
+    ['chords', 'physical', 'Fluide'],
+    ['chords', 'physical', 'Avec hésitation'],
+    ['chords', 'physical', 'À revoir'],
+  ])
 })
 
 test('Reconnaître un accord : Continuer apparaît à droite sans défilement', async ({ page }) => {

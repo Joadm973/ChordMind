@@ -124,8 +124,10 @@ export default function Drill({
   const degrees = [0, 5, 3, 4, 1, 2, 6].filter(
     (d) => !diatonic(tonality, d).name.endsWith('dim')
   )
+  // Démarre au degré de la séance puis avance sans rejouer le même accord.
+  const firstDegreeIndex = daily ? Math.max(0, degrees.indexOf(daily.degree)) : 0
   const degree =
-    daily && round === 0 ? daily.degree : degrees[round % degrees.length]
+    daily && round === 0 ? daily.degree : degrees[(firstDegreeIndex + round) % degrees.length]
   const base = diatonic(tonality, degree)
   const defaultSuffix = base.name.endsWith('m') ? 'm' : ''
   const suffix = quality === 'auto' ? defaultSuffix : quality
@@ -212,14 +214,20 @@ export default function Drill({
     },
     []
   )
-  // Notes : la note suivante arrive toute seule, le temps de lire le résultat.
-  // La dernière note ouvre le récapitulatif de la série.
-  const autoNext = skill === 'notes' && !!answer && series.length < noteCount
+  // Avance après le retour de réponse, sauf quand la correction doit rester
+  // visible pour permettre de réessayer les notes sur le clavier tactile/MIDI.
+  const autoNextChord = skill === 'chords' && kind !== 'Reconnaître' &&
+    (physical || answer !== 'À revoir')
+  const autoNext = !!answer && (
+    (skill === 'notes' && series.length < noteCount) || autoNextChord
+  )
+  const feedbackDelay =
+    answer === 'Fluide' || (autoNextChord && answer === 'Avec hésitation') ? 600 : 1200
   useEffect(() => {
     if (!autoNext) return
-    const timer = setTimeout(next, answer === 'Fluide' ? 600 : 1200)
+    const timer = setTimeout(next, feedbackDelay)
     return () => clearTimeout(timer)
-  }, [autoNext, round])
+  }, [autoNext, round, feedbackDelay])
   inputRef.current = (n) => {
     if (locked.current) return
     if (skill === 'notes') {
@@ -583,10 +591,12 @@ export default function Drill({
                 <p>{chordName} = {chord.map(n => pitchInKey(n, tonality)).join(' · ')}</p>
                 {!physical && <small>En vert, les notes de l’accord. En orange, les notes en trop.</small>}
               </div>
-              <div className="practice-options">
-                <button className="primary" onClick={retryChord}>Réessayer</button>
-                <button onClick={next}>Continuer</button>
-              </div>
+              {!autoNext && (
+                <div className="practice-options">
+                  <button className="primary" onClick={retryChord}>Réessayer</button>
+                  <button onClick={next}>Continuer</button>
+                </div>
+              )}
             </>
           )}
           {answer && !showCorrection && (
