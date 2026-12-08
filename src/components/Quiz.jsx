@@ -1,17 +1,17 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { shuffleQuizChoices } from '../utils/quiz'
 
 export default function Quiz({ questions, onComplete }) {
+  if (!questions?.length) return null
+  return <QuizAttempt key={JSON.stringify(questions)} questions={questions} onComplete={onComplete} />
+}
+
+function QuizAttempt({ questions, onComplete }) {
+  const [choices, setChoices] = useState(() => shuffleQuizChoices(questions))
   const [current, setCurrent] = useState(0)
   const [selected, setSelected] = useState(null)
   const [score, setScore] = useState(0)
   const [done, setDone] = useState(false)
-
-  useEffect(() => {
-    if (done) onComplete?.(score, questions.length)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [done])
-
-  if (!questions || questions.length === 0) return null
 
   const q = questions[current]
 
@@ -24,6 +24,7 @@ export default function Quiz({ questions, onComplete }) {
   const handleNext = () => {
     if (current + 1 >= questions.length) {
       setDone(true)
+      onComplete?.(score, questions.length)
     } else {
       setCurrent((c) => c + 1)
       setSelected(null)
@@ -31,6 +32,7 @@ export default function Quiz({ questions, onComplete }) {
   }
 
   const handleReset = () => {
+    setChoices(shuffleQuizChoices(questions))
     setCurrent(0)
     setSelected(null)
     setScore(0)
@@ -68,8 +70,8 @@ export default function Quiz({ questions, onComplete }) {
 
       <p className="text-ink font-medium">{q.question}</p>
 
-      <div className="grid gap-2">
-        {q.choices.map((choice, i) => {
+      <div className="grid gap-2" role="group" aria-label="Réponses">
+        {choices[current].map((choice, i) => {
           let cls = 'w-full text-left px-4 py-2 rounded-xl text-sm border transition-all active:scale-[0.98] '
           if (selected === null) {
             cls += 'border-white/10 bg-raised hover:bg-raised hover:border-white/20 text-ink'

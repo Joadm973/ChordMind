@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { PYRAMID } from '../../data/pyramid'
 import { useLearningProgress } from '../../hooks/useLearningProgress'
 import { useBack } from '../../hooks/useBack'
@@ -17,6 +17,11 @@ export default function Learn() {
     useLearningProgress()
   const [view, setView] = useState({ screen: 'home' })
 
+  // After the new view commits, do not keep the previous lesson's scroll position.
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [view])
+
   // Bouton « Retour » de l'en-tête : leçon → niveau → accueil
   const parent =
     view.screen === 'lesson'
@@ -31,7 +36,6 @@ export default function Learn() {
 
   function openWorkshop(id) {
     setView({ screen: 'workshop', id })
-    window.scrollTo(0, 0)
   }
 
   const getLevelProgress = (levelId) => {
@@ -52,6 +56,7 @@ export default function Learn() {
 
     return (
       <LessonView
+        key={lesson.id}
         lesson={lesson}
         alreadyCompleted={isLessonCompleted(lesson.id)}
         onLessonPassed={completeLesson}

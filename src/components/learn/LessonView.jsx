@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import PianoKeyboard from '../PianoKeyboard'
 import Quiz from '../Quiz'
 
@@ -9,11 +9,13 @@ export default function LessonView({
   onNextLesson,
   hasNextLesson
 }) {
-  const [passed, setPassed] = useState(alreadyCompleted)
+  const heading = useRef(null)
+  useLayoutEffect(() => {
+    heading.current?.focus({ preventScroll: true })
+  }, [])
 
   const handleQuizComplete = (score, total) => {
     if (score === total) {
-      setPassed(true)
       onLessonPassed(lesson.id)
     }
   }
@@ -22,7 +24,7 @@ export default function LessonView({
     <div className="space-y-6">
 
       <div>
-        <h2 className="text-2xl font-display font-bold text-ink tracking-tight">{lesson.title}</h2>
+        <h2 ref={heading} tabIndex={-1} className="text-2xl font-display font-bold text-ink tracking-tight">{lesson.title}</h2>
         <p className="text-muted mt-2 leading-relaxed">{lesson.explanation}</p>
         {lesson.diffFromPrevious && (
           <span className="inline-block mt-3 text-xs font-semibold text-difficulty bg-difficulty/10 border border-difficulty/40 rounded-full px-3 py-1">
@@ -40,7 +42,7 @@ export default function LessonView({
 
       <Quiz questions={lesson.quiz} onComplete={handleQuizComplete} />
 
-      {passed && (
+      {alreadyCompleted && (
         <div className="bg-success/10 border border-success/40 rounded-2xl p-4 flex items-center justify-between">
           <span className="text-success text-sm font-medium">✓ Leçon validée</span>
           {hasNextLesson && (
