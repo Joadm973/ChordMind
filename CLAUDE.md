@@ -36,3 +36,5 @@ Dans la séance du jour, la note à réviser n’est pas toujours liée à l’a
 **Gammes guidées.** Dans Ma séance → Gammes et tonalités, la première gamme garde le choix du plan, puis les gammes s'enchaînent. Les 24 sont accessibles via le sélecteur Gamme, sans changer l'accompagnement de la séance.
 
 **Leçon suivante et quiz (`9220cdc`).** La prochaine leçon s’ouvre au titre, sans score hérité. Les réponses se mélangent à chaque tentative et gardent leur place pendant la question. La progression enregistrée n’est pas remise à zéro.
+
+**Application au piano (`f09b9f8`).** Chaque leçon théorique a une raison concrète (`usage`) et un essai à jouer (`tryOnPiano`). Garder les deux courts et privilégier les notes en lettres anglaises.
