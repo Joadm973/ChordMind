@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { startKey } from '../../utils/sound'
 import { keyName } from './music'
 
@@ -19,11 +19,11 @@ export function useInstrument(onAttack, onRelease) {
     voices.current.delete(n)
     setPressed([...voices.current.keys()])
   }
-  function stop() {
+  const stop = useCallback(() => {
     voices.current.forEach((end) => end())
     voices.current.clear()
     setPressed([])
-  }
+  }, [])
   function attack(n, velocity = 0.8) {
     voices.current.get(n)?.()
     const sound = mode !== 'midi' || monitor

@@ -28,7 +28,7 @@ Centrer le logo seul dans l’en-tête des vues principales. Dans la barre du ba
 
 Dans Apprendre, séparer les mini-leçons jouables des bases théoriques. Les mini-leçons restent ouvertes sans quiz : une idée, un exemple à écouter, puis les touches à jouer en lettres anglaises. Garder les accords, les temps et les mains lisibles sans partition.
 
-Dans les réglages des exercices libres, présenter les 24 tonalités dans le sélecteur natif : Pour commencer (les six tonalités d’origine), Majeures, Mineures. Les séances guidées restent centrées sur les six tonalités d’origine.
+Dans les réglages des exercices libres, présenter les 24 tonalités dans le sélecteur natif : Pour commencer (les six tonalités d’origine), Majeures, Mineures. Les séances guidées restent centrées sur les six tonalités d’origine pour le plan et l’accompagnement. Le bloc Gammes propose un sélecteur indépendant avec les 24 tonalités, visible sans ouvrir les réglages.
 
 ## Animation et iOS
 

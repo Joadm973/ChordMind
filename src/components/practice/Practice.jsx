@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { preparePiano } from '../../utils/sound'
 import { dailyPlan, expressPlan, sessionFormats } from './session'
 import { freeKeyGroups, keys, skills, tonalityLabel } from './music'
@@ -19,6 +19,7 @@ const names = {
   legacy: 'Série classique',
   course: 'Mon parcours'
 }
+const scaleKeys = freeKeyGroups.flatMap(group => group.options)
 const modeNames = {
   screen: 'Clavier virtuel',
   physical: 'Piano physique',
@@ -28,9 +29,12 @@ const modeNames = {
 export default function Practice({ songChord }) {
   const [activity, setActivity] = useState(null)
   const [key, setKey] = useState('C')
+  const [scaleKey, setScaleKey] = useState(null)
   const [session, setSession] = useState(null)
   const [remaining, setRemaining] = useState(0)
   const format = session && sessionFormats[session.format]
+  const guidedScales = Boolean(session && activity === 'scales')
+  const drillKey = guidedScales ? scaleKey ?? key : key
   const lastBlock = session && session.index === format.blocks.length - 1
   const [history, setHistory] = useState(() => readList())
   const [status, setStatus] = useState('')
@@ -85,6 +89,7 @@ export default function Practice({ songChord }) {
     setFromSong(song)
     setOrigin(activity === 'course' ? 'course' : null)
     setActivity(id)
+    setScaleKey(null)
     const minutes = day && sessionFormats[day.format].blocks[0][1]
     setRemaining(minutes ? minutes * 60 : 0)
     setSession(day ? { ...day, end: Date.now() + minutes * 60000 } : null)
@@ -141,6 +146,18 @@ export default function Practice({ songChord }) {
     setKey(selected.key)
     open(sessionFormats[type].blocks[0][0], { ...selected, format: type, index: 0 })
   }
+  function groupedKeyOptions() {
+    return freeKeyGroups.map(group => (
+      <optgroup key={group.label} label={group.label}>
+        {group.options.map(k => <option key={k} value={k}>{tonalityLabel(k)}</option>)}
+      </optgroup>
+    ))
+  }
+  const stopInstrument = instrument.stop
+  const nextScale = useCallback(() => {
+    stopInstrument()
+    setScaleKey(scaleKeys[(scaleKeys.indexOf(drillKey) + 1) % scaleKeys.length])
+  }, [stopInstrument, drillKey])
   const settings = <>
       <div className="practice-toolbar">
         <label>
@@ -160,18 +177,14 @@ export default function Practice({ songChord }) {
             </option>
           </select>
         </label>
-        {activity &&
+        {activity && !guidedScales &&
           !['course', 'legacy', 'notebook', 'notes'].includes(activity) && (
             <label>
               Tonalité
               <select aria-label="Tonalité" value={key} onChange={(e) => setKey(e.target.value)}>
                 {session ? Object.keys(keys).map(k => (
                   <option key={k} value={k}>{tonalityLabel(k)}</option>
-                )) : freeKeyGroups.map(group => (
-                  <optgroup key={group.label} label={group.label}>
-                    {group.options.map(k => <option key={k} value={k}>{tonalityLabel(k)}</option>)}
-                  </optgroup>
-                ))}
+                )) : groupedKeyOptions()}
               </select>
             </label>
           )}
@@ -310,6 +323,19 @@ export default function Practice({ songChord }) {
               </button>
             </div>
           )}
+          {guidedScales && (
+            <div className="practice-toolbar">
+              <label>
+                Gamme
+                <select value={drillKey} onChange={(e) => {
+                  instrument.stop()
+                  setScaleKey(e.target.value)
+                }}>
+                  {groupedKeyOptions()}
+                </select>
+              </label>
+            </div>
+          )}
           {activity === 'course' ? (
             <Course history={history} open={open} save={save} />
           ) : activity === 'legacy' ? (
@@ -345,9 +371,10 @@ export default function Practice({ songChord }) {
             />
           ) : (
             <Drill
-              key={activity + key}
+              key={activity + drillKey}
               skill={activity}
-              tonality={key}
+              tonality={drillKey}
+              onNextScale={guidedScales ? nextScale : undefined}
               instrument={instrument}
               inputRef={inputRef}
               save={save}

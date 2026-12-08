@@ -32,3 +32,5 @@ Dans la séance du jour, la note à réviser n’est pas toujours liée à l’a
 **Écran allumé (`1b8f866`).** Le hook `useScreenWakeLock` s’applique à toute l’app visible, se libère en arrière-plan et reprend au retour. Le refus ou l’absence de l’API ne bloque pas la pratique. Voir AGENTS.md.
 
 **Octave C5 (`c8bc138`).** Le sélecteur Clavier dans Accords → Construire ou Renverser permet de jouer jusqu’à B5, sans modifier la taille du clavier par défaut. Les notes déjà choisies restent sélectionnées au changement de plage.
+
+**Gammes guidées.** Dans Ma séance → Gammes et tonalités, la première gamme garde le choix du plan, puis les gammes s'enchaînent. Les 24 sont accessibles via le sélecteur Gamme, sans changer l'accompagnement de la séance.

@@ -74,7 +74,8 @@ export default function Drill({
   save,
   focus,
   daily,
-  songChord
+  songChord,
+  onNextScale
 }) {
   const [scroll, setScroll] = useState(null)
   const [seriesId, setSeriesId] = useState(0)
@@ -225,15 +226,16 @@ export default function Drill({
   const autoNextChord = skill === 'chords' && kind !== 'Reconnaître' &&
     (physical || answer !== 'À revoir')
   const autoNext = !!answer && (
-    (skill === 'notes' && series.length < noteCount) || autoNextChord
+    (skill === 'notes' && series.length < noteCount) || autoNextChord ||
+    (onNextScale && (physical || answer !== 'À revoir'))
   )
   const feedbackDelay =
     answer === 'Fluide' || (autoNextChord && answer === 'Avec hésitation') ? 600 : 1200
   useEffect(() => {
     if (!autoNext) return
-    const timer = setTimeout(next, feedbackDelay)
+    const timer = setTimeout(onNextScale ?? next, feedbackDelay)
     return () => clearTimeout(timer)
-  }, [autoNext, round, feedbackDelay])
+  }, [autoNext, round, feedbackDelay, onNextScale])
   inputRef.current = (n) => {
     if (locked.current) return
     if (skill === 'notes') {
@@ -641,9 +643,12 @@ export default function Drill({
                   : ''}
               </p>
               {!autoNext && !recognizeChord && (
-                <button className="primary" onClick={next}>
-                  Continuer
-                </button>
+                onNextScale ? (
+                  <div className="practice-options">
+                    <button className="primary" onClick={next}>Réessayer</button>
+                    <button onClick={onNextScale}>Gamme suivante</button>
+                  </div>
+                ) : <button className="primary" onClick={next}>Continuer</button>
               )}
             </div>
           )}
