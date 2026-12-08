@@ -33,6 +33,17 @@ export default function LessonView({
         )}
       </div>
 
+      <section aria-labelledby="lesson-usage" className="max-w-prose border-l-2 border-accent/60 pl-4 space-y-3">
+        <div>
+          <h3 id="lesson-usage" className="text-accent font-semibold">À quoi ça sert ?</h3>
+          <p className="mt-1 text-muted leading-relaxed">{lesson.usage}</p>
+        </div>
+        <div>
+          <h4 className="text-ink font-semibold">À essayer au piano</h4>
+          <p className="mt-1 text-muted leading-relaxed">{lesson.tryOnPiano}</p>
+        </div>
+      </section>
+
       <div className="bg-surface border border-white/5 rounded-2xl p-4">
         <PianoKeyboard
           activeChordDetail={{ notes: lesson.keyboardHighlight.notes }}

@@ -81,3 +81,22 @@ test('Le quiz repart de zéro quand une autre analyse est déjà en cache', asyn
     await expect(page.getByText('Score : 1 / 1')).toBeVisible()
   }
 })
+
+test('La leçon sur la tierce explique le passage majeur-mineur avant le quiz', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => {
+    localStorage.setItem('chordmind:progress', JSON.stringify({
+      completedLessons: ['note-names', 'accidentals', 'interval-concept']
+    }))
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Apprendre', exact: true }).click()
+  await page.getByRole('button', { name: /^Les intervalles/ }).click()
+  await page.getByRole('button', { name: /^La tierce/ }).click()
+  const usage = page.getByRole('region', { name: 'À quoi ça sert ?' })
+  await expect(usage).toContainText('passer du majeur au mineur')
+  await expect(usage).toContainText('Joue C–E–G ensemble, puis C–E♭–G.')
+  await expect(usage.getByRole('heading', { name: 'À essayer au piano' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  await expect(page.getByRole('heading', { name: 'Quiz' })).toBeVisible()
+})
