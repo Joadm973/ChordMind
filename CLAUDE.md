@@ -34,3 +34,5 @@ Dans la séance du jour, la note à réviser n’est pas toujours liée à l’a
 **Octave C5 (`c8bc138`).** Le sélecteur Clavier dans Accords → Construire ou Renverser permet de jouer jusqu’à B5, sans modifier la taille du clavier par défaut. Les notes déjà choisies restent sélectionnées au changement de plage.
 
 **Gammes guidées.** Dans Ma séance → Gammes et tonalités, la première gamme garde le choix du plan, puis les gammes s'enchaînent. Les 24 sont accessibles via le sélecteur Gamme, sans changer l'accompagnement de la séance.
+
+**Leçon suivante et quiz (`9220cdc`).** La prochaine leçon s’ouvre au titre, sans score hérité. Les réponses se mélangent à chaque tentative et gardent leur place pendant la question. La progression enregistrée n’est pas remise à zéro.
